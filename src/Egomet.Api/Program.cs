@@ -23,6 +23,6 @@ var app = builder.Build();
 app.MapGet("/", () =>
     $"Name: {settings.Name}\nVersion: {settings.Version}");
 
-Log.Information("Application started.");
+Log.Information($"{settings.Name} service started.");
 
 app.Run();
