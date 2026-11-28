@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Egomet.Infrastructure.Messaging.Outbox;
 
-public sealed class EfPostgresEventOutbox(
+public sealed class PostgresEventOutbox(
     IDatabaseContext dbContext
 ) : IEventOutbox
 {
