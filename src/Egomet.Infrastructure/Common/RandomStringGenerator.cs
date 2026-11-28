@@ -9,7 +9,7 @@ public static class RandomStringGenerator
     public const string Characters =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-    public static string GetString(int length = 8)
+    public static string Generate(int length = 8)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(length);
 
