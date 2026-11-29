@@ -6,7 +6,7 @@ namespace Egomet.Core.Security.Authentication;
 
 public interface ITokenService
 {
-    string GenerateAccessToken(string sessionId, string userId);
+    string GenerateAccessToken(string sessionId, string userId, string role);
     ClaimsPrincipal? ReadAccessTokenClaims(string token);
 
     string GenerateRefreshToken();

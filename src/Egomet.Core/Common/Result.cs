@@ -8,7 +8,9 @@ public readonly struct Result
     public bool IsSuccess { get; init; }
     public string? Error { get; init; }
 
-    private Result(bool isSuccess, string? error)
+    private Result(
+        bool isSuccess,
+        string? error)
     {
         IsSuccess = isSuccess;
         Error = error;
@@ -19,7 +21,8 @@ public readonly struct Result
     public static Result Success()
         => new(true, null);
 
-    public static Result Failure(string error)
+    public static Result Failure(
+        string error)
     {
         ArgumentException.ThrowIfNullOrEmpty(error);
 
@@ -34,7 +37,10 @@ public readonly struct Result<T>
     public string? Error { get; }
     public T? Value { get; }
 
-    private Result(bool isSuccess, string? error, T? value)
+    private Result(
+        bool isSuccess,
+        string? error,
+        T? value)
     {
         IsSuccess = isSuccess;
         Error = error;
@@ -43,14 +49,16 @@ public readonly struct Result<T>
 
     public bool IsFailure => !IsSuccess;
 
-    public static Result<T> Success(T value)
+    public static Result<T> Success(
+        T value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
         return new(true, null, value);
     }
 
-    public static Result<T> Failure(string error)
+    public static Result<T> Failure(
+        string error)
     {
         ArgumentException.ThrowIfNullOrEmpty(error);
 

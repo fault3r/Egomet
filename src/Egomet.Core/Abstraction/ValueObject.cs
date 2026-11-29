@@ -13,7 +13,8 @@ public abstract class ValueObject<T>
     public override bool Equals(object? obj)
         => obj is T other && Equals(other);
 
-    public bool Equals(T? other)
+    public bool Equals(
+        T? other)
     {
         if (ReferenceEquals(this, other))
             return true;

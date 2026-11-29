@@ -13,7 +13,8 @@ public abstract class AggregateRoot<T, TId>(TId id)
     public IReadOnlyCollection<IDomainEvent> Events
         => [.. events];
 
-    protected void RaiseEvent(IDomainEvent @event)
+    protected void RaiseEvent(
+        IDomainEvent @event)
     {
         ArgumentNullException.ThrowIfNull(@event);
 

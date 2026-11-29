@@ -10,7 +10,8 @@ public abstract class Entity<T, TId>
 {
     public TId Id { get; }
 
-    public Entity(TId id)
+    public Entity(
+        TId id)
     {
         ArgumentNullException.ThrowIfNull(id);
 
@@ -23,7 +24,8 @@ public abstract class Entity<T, TId>
     public override bool Equals(object? obj)
         => obj is T other && Equals(other);
 
-    public bool Equals(T? other)
+    public bool Equals(
+        T? other)
     {
         if (ReferenceEquals(this, other))
             return true;

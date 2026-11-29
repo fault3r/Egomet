@@ -72,19 +72,23 @@ public sealed class JwtTokenService : ITokenService
             RequireExpirationTime = true,
             RequireSignedTokens = true,
 
+            RoleClaimType = ClaimTypes.Role,
+
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
 
             ClockSkew = TimeSpan.FromSeconds(30)
         };
     }
-
-    public string GenerateAccessToken(string sessionId, string userId)
+    public string GenerateAccessToken(
+        string sessionId,
+        string userId,
+        string role)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(role);
 
         var now = DateTime.UtcNow;
-
         var expires = now.AddMinutes(
             _settings.AccessTokenExpirationMinutes);
 
@@ -92,6 +96,7 @@ public sealed class JwtTokenService : ITokenService
         {
             new(JwtRegisteredClaimNames.Sub, userId),
             new(JwtRegisteredClaimNames.Sid, sessionId),
+            new(ClaimTypes.Role, role),
 
             new(
                 JwtRegisteredClaimNames.Jti,
@@ -104,8 +109,8 @@ public sealed class JwtTokenService : ITokenService
         };
 
         var credentials = new SigningCredentials(
-            key: _signingKey,
-            algorithm: SecurityAlgorithms.HmacSha256);
+            _signingKey,
+            SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
             issuer: _settings.Issuer,
