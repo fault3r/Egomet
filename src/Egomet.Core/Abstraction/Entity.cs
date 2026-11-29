@@ -10,7 +10,7 @@ public abstract class Entity<T, TId>
 {
     public TId Id { get; }
 
-    public Entity(
+    protected Entity(
         TId id)
     {
         ArgumentNullException.ThrowIfNull(id);
