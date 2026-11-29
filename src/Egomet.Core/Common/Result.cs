@@ -16,7 +16,8 @@ public readonly struct Result
         Error = error;
     }
 
-    public bool IsFailure => !IsSuccess;
+    public bool IsFailure
+        => !IsSuccess;
 
     public static Result Success()
     {
@@ -35,9 +36,9 @@ public readonly struct Result
 public readonly struct Result<T>
     where T : class
 {
-    public bool IsSuccess { get; }
-    public string? Error { get; }
-    public T? Value { get; }
+    public bool IsSuccess { get; init; }
+    public string? Error { get; init; }
+    public T? Value { get; init; }
 
     private Result(
         bool isSuccess,
@@ -49,7 +50,8 @@ public readonly struct Result<T>
         Value = value;
     }
 
-    public bool IsFailure => !IsSuccess;
+    public bool IsFailure
+        => !IsSuccess;
 
     public static Result<T> Success(
         T value)

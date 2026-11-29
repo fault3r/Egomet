@@ -24,7 +24,6 @@ public sealed class UserAggregate
         StatusValueObject status)
         : base(id)
     {
-        ArgumentNullException.ThrowIfNull(id);
         ArgumentNullException.ThrowIfNull(email);
         ArgumentNullException.ThrowIfNull(passwordHash);
         ArgumentNullException.ThrowIfNull(fullName);
@@ -35,7 +34,7 @@ public sealed class UserAggregate
         PasswordHash = passwordHash;
         FullName = fullName;
         Role = role;
-        Status = status;
+        Status = status;        
     }
 
     public static UserAggregate Create(
