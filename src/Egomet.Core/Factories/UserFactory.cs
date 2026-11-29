@@ -17,12 +17,12 @@ public sealed class UserFactory
         var defaultStatus = StatusValueObject.Pending;
 
         return UserAggregate.Create(
-            id: defaultId,
-            email: email,
-            passwordHash: passwordHash,
-            fullName: fullname,
-            role: defaultRole,
-            status: defaultStatus
+            defaultId,
+            email,
+            passwordHash,
+            fullname,
+            defaultRole,
+            defaultStatus
         );
     }
 

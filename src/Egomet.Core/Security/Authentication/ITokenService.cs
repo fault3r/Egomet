@@ -6,10 +6,24 @@ namespace Egomet.Core.Security.Authentication;
 
 public interface ITokenService
 {
-    string GenerateAccessToken(string sessionId, string userId, string role);
-    ClaimsPrincipal? ReadAccessTokenClaims(string token);
+    string GenerateAccessToken(
+        string sessionId,
+        string userId,
+        string role
+    );
+
+    ClaimsPrincipal? ReadAccessTokenClaims(
+        string token
+    );
 
     string GenerateRefreshToken();
-    string ComputeRefreshTokenHash(string raw);
-    bool VerifyRefreshToken(string raw, string hash);
+
+    string ComputeRefreshTokenHash(
+        string raw
+    );
+
+    bool VerifyRefreshToken(
+        string raw,
+        string hash
+    );
 }
