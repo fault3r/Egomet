@@ -54,19 +54,24 @@ public sealed class UserDomainService
         if (user is null)
         {
             _passwordHasher.Verify(
-                password, _passwordHasher.DummyHash);
+                raw: password,
+                hash: _passwordHasher.DummyHash
+            );
 
             return Result<UserAggregate>.Failure(
                 "Invalid email or password.");
         }
 
-        var isPasswordValid = _passwordHasher
-            .Verify(password, user.PasswordHash);
+        var isPasswordValid = _passwordHasher.Verify(
+            raw: password,
+            hash: user.PasswordHash
+        );
 
         if (!isPasswordValid)
             return Result<UserAggregate>.Failure(
                 "Invalid email or password.");
 
-        return Result<UserAggregate>.Success(user);
+        return Result<UserAggregate>
+            .Success(user);
     }
 }

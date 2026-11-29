@@ -5,7 +5,8 @@ using Egomet.Core.Abstraction;
 
 namespace Egomet.Core.ValueObjects;
 
-public sealed class EmailValueObject : ValueObject<EmailValueObject>
+public sealed class EmailValueObject
+    : ValueObject<EmailValueObject>
 {
     public string Value { get; }
 
@@ -14,22 +15,29 @@ public sealed class EmailValueObject : ValueObject<EmailValueObject>
         RegexOptions.CultureInvariant | RegexOptions.Compiled
     );
 
-    private EmailValueObject(string value)
+    private EmailValueObject(
+        string value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
         value = value.Trim();
 
-        if (value.Length > 254 || !IsValid(value))
-            throw new FormatException("Invalid email address.");
+        if (value.Length > 254
+            || !IsValid(value))
+                throw new FormatException(
+                    "Invalid email address.");
 
         Value = Normalize(value);
     }
 
-    private static bool IsValid(string value)
-        => EmailRegex.IsMatch(value);
+    private static bool IsValid(
+        string value)
+    {
+        return EmailRegex.IsMatch(value);
+    }
 
-    private static string Normalize(string value)
+    private static string Normalize(
+        string value)
     {
         var atIndex = value.IndexOf('@');
 
@@ -39,10 +47,15 @@ public sealed class EmailValueObject : ValueObject<EmailValueObject>
         return $"{local}@{domain.ToLowerInvariant()}";
     }
 
-    public static EmailValueObject Parse(string value)
-        => new(value);
+    public static EmailValueObject Parse(
+        string value)
+    {
+        return new(value);
+    }
 
-    public static bool TryParse(string? value, out EmailValueObject? email)
+    public static bool TryParse(
+        string? value,
+        out EmailValueObject? email)
     {
         email = null;
 
@@ -63,11 +76,17 @@ public sealed class EmailValueObject : ValueObject<EmailValueObject>
     public override string ToString()
         => Value;
 
-    public static implicit operator string(EmailValueObject email)
-        => email.Value;
+    public static implicit operator string(
+        EmailValueObject email)
+    {
+        return email.Value;
+    }
 
-    public static explicit operator EmailValueObject(string value)
-        => Parse(value);
+    public static explicit operator EmailValueObject(
+        string value)
+    {
+        return Parse(value);
+    }
 
     protected override IEnumerable<object?> GetEqualityComponents()
     {

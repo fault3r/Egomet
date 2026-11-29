@@ -8,7 +8,8 @@ public abstract class AggregateRoot<T, TId>(TId id)
     : Entity<T, TId>(id), IAggregateRoot<TId>
     where T : AggregateRoot<T, TId>
 {
-    private readonly List<IDomainEvent> events = [];
+    private readonly List<IDomainEvent> events
+        = [];
 
     public IReadOnlyCollection<IDomainEvent> Events
         => [.. events];

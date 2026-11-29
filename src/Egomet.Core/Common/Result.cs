@@ -19,7 +19,9 @@ public readonly struct Result
     public bool IsFailure => !IsSuccess;
 
     public static Result Success()
-        => new(true, null);
+    {
+        return new(true, null);
+    }
 
     public static Result Failure(
         string error)

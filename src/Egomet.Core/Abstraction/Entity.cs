@@ -21,8 +21,11 @@ public abstract class Entity<T, TId>
     public override string ToString()
         => $"{Id}";
 
-    public override bool Equals(object? obj)
-        => obj is T other && Equals(other);
+    public override bool Equals(
+        object? obj)
+    {
+        return obj is T other && Equals(other);
+    }
 
     public bool Equals(
         T? other)
@@ -55,8 +58,9 @@ public abstract class Entity<T, TId>
 
     public static bool operator !=(
         Entity<T, TId>? left,
-        Entity<T, TId>? right
-    )
-        => !(left == right);
+        Entity<T, TId>? right)
+    {
+        return !(left == right);
+    }
 }
 

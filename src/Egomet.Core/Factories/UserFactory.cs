@@ -35,6 +35,12 @@ public sealed class UserFactory
         StatusValueObject status)
     {
         return UserAggregate.Create(
-            id, email, passwordHash, fullName, role, status);
+            id,
+            email,
+            passwordHash,
+            fullName,
+            role,
+            status
+        );
     }
 }

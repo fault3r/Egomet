@@ -10,8 +10,11 @@ public abstract class ValueObject<T>
 {
     protected abstract IEnumerable<object?> GetEqualityComponents();
 
-    public override bool Equals(object? obj)
-        => obj is T other && Equals(other);
+    public override bool Equals(
+        object? obj)
+    {
+        return obj is T other && Equals(other);
+    }
 
     public bool Equals(
         T? other)
@@ -51,8 +54,9 @@ public abstract class ValueObject<T>
 
     public static bool operator !=(
         ValueObject<T>? left,
-        ValueObject<T>? right
-    )
-        => !(left == right);
+        ValueObject<T>? right)
+    {
+        return !(left == right);
+    }
 }
 

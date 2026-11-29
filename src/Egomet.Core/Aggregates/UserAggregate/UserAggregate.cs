@@ -47,7 +47,13 @@ public sealed class UserAggregate
         StatusValueObject status)
     {
         var user = new UserAggregate(
-            id, email, passwordHash, fullName, role, status);
+            id,
+            email,
+            passwordHash,
+            fullName,
+            role,
+            status
+        );
 
         user.RaiseEvent(
             new UserRegisteredEvent(user.Id, user.Email, user.FullName));
