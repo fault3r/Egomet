@@ -127,7 +127,7 @@ public sealed class UserAggregate
     }
 
     #region EF Core
-    public UserAggregate(
+    private UserAggregate(
         IdentityValueObject id)
         : base(id)
     {

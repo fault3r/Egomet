@@ -10,6 +10,23 @@ public sealed class FullNameValueObject
     public string FirstName { get; }
     public string LastName { get; }
 
+    private FullNameValueObject(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        var parts = Normalize(value).Split(' ');
+
+        if (parts.Length < 2)
+            throw new FormatException(
+                "Full name must contain at least two parts.");
+
+        FirstName = parts[0];
+        LastName = string.Join(' ', parts.Skip(1));
+
+        if (!IsValid(FirstName, LastName))
+            throw new FormatException("Invalid full name.");
+    }
+
     private FullNameValueObject(
         string firstName,
         string lastName)
@@ -21,37 +38,16 @@ public sealed class FullNameValueObject
         LastName = Normalize(lastName);
 
         if (!IsValid(FirstName, LastName))
-            throw new FormatException(
-                "Invalid fullname.");
+            throw new FormatException("Invalid full name.");
     }
 
-    private FullNameValueObject(
-        string value)
+    private static string Normalize(string value)
     {
-        ArgumentNullException.ThrowIfNull(value);
-
-        var parts = Normalize(value)
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        if (parts.Length < 2)
-            throw new FormatException(
-                "Full name must contain at least two parts.");
-
-        FirstName = parts[0];
-        LastName = string.Join(' ', parts.Skip(1));
-
-        if (!IsValid(FirstName, LastName))
-            throw new FormatException(
-                "Invalid fullname.");
-    }
-
-    private static string Normalize(
-        string value)
-    {
-        var parts = value
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            
-        return string.Join(' ', parts);
+        return string.Join(
+            ' ',
+            value.Split(
+                (char[]?)null,
+                StringSplitOptions.RemoveEmptyEntries));
     }
 
     private static bool IsValid(
@@ -60,22 +56,17 @@ public sealed class FullNameValueObject
     {
         var fullName = $"{firstName} {lastName}";
 
-        return fullName.Length >= 5 
+        return fullName.Length >= 5
             && fullName.Length <= 100;
     }
 
     public static FullNameValueObject From(
         string firstName,
         string lastName)
-    {
-        return new(firstName, lastName);
-    }
+        => new(firstName, lastName);
 
-    public static FullNameValueObject Parse(
-        string value)
-    {
-        return new(value);
-    }
+    public static FullNameValueObject Parse(string value)
+        => new(value);
 
     public static bool TryParse(
         string? value,
@@ -91,6 +82,10 @@ public sealed class FullNameValueObject
             fullName = Parse(value);
             return true;
         }
+        catch (ArgumentException)
+        {
+            return false;
+        }
         catch (FormatException)
         {
             return false;
@@ -102,15 +97,11 @@ public sealed class FullNameValueObject
 
     public static implicit operator string(
         FullNameValueObject fullName)
-    {
-        return fullName.ToString();
-    }
+        => fullName.ToString();
 
     public static explicit operator FullNameValueObject(
         string value)
-    {
-        return Parse(value); 
-    }
+        => Parse(value);
 
     protected override IEnumerable<object?> GetEqualityComponents()
     {
@@ -126,5 +117,3 @@ public sealed class FullNameValueObject
     }
     #endregion
 }
-
-

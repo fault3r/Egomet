@@ -12,43 +12,56 @@ public sealed class EmailValueObject
 
     private static readonly Regex EmailRegex = new(
         @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
-        RegexOptions.CultureInvariant | RegexOptions.Compiled
+        RegexOptions.CultureInvariant |
+        RegexOptions.Compiled,
+        TimeSpan.FromMilliseconds(250)
     );
 
-    private EmailValueObject(
-        string value)
+    private EmailValueObject(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
         value = value.Trim();
 
-        if (value.Length > 254
-            || !IsValid(value))
-                throw new FormatException(
-                    "Invalid email address.");
+        if (!IsValid(value))
+            throw new FormatException(
+                "Invalid email address.");
 
         Value = Normalize(value);
     }
 
-    private static bool IsValid(
-        string value)
+    private static bool IsValid(string value)
     {
-        return EmailRegex.IsMatch(value);
-    }
+        if (value.Length > 254)
+            return false;
 
-    private static string Normalize(
-        string value)
-    {
         var atIndex = value.IndexOf('@');
+
+        if (atIndex <= 0 || atIndex > 64)
+            return false;
 
         var local = value[..atIndex];
         var domain = value[(atIndex + 1)..];
 
-        return $"{local}@{domain.ToLowerInvariant()}";
+        if (local.StartsWith(".", StringComparison.Ordinal)
+            || local.EndsWith(".", StringComparison.Ordinal)
+            || local.Contains("..", StringComparison.Ordinal))
+            return false;
+
+        if (domain.StartsWith(".", StringComparison.Ordinal)
+            || domain.EndsWith(".", StringComparison.Ordinal)
+            || domain.Contains("..", StringComparison.Ordinal))
+            return false;
+
+        return EmailRegex.IsMatch(value);
     }
 
-    public static EmailValueObject Parse(
-        string value)
+    private static string Normalize(string value)
+    {
+        return value.ToLowerInvariant();
+    }
+
+    public static EmailValueObject Parse(string value)
     {
         return new(value);
     }
@@ -67,6 +80,10 @@ public sealed class EmailValueObject
             email = Parse(value);
             return true;
         }
+        catch (ArgumentException)
+        {
+            return false;
+        }
         catch (FormatException)
         {
             return false;
@@ -78,19 +95,14 @@ public sealed class EmailValueObject
 
     public static implicit operator string(
         EmailValueObject email)
-    {
-        return email.Value;
-    }
+        => email.Value;
 
     public static explicit operator EmailValueObject(
         string value)
-    {
-        return Parse(value);
-    }
+        => Parse(value);
 
     protected override IEnumerable<object?> GetEqualityComponents()
     {
         yield return Value;
     }
 }
-
