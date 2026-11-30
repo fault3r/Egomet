@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections.Generic;
 using Egomet.Core.Abstraction;
 
 namespace Egomet.Core.ValueObjects;
@@ -10,54 +11,108 @@ public sealed class FullNameValueObject
     public string FirstName { get; }
     public string LastName { get; }
 
+    private const int MinLength = 5;
+    private const int MaxLength = 100;
+
     private FullNameValueObject(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
-        var parts = Normalize(value).Split(' ');
-
-        if (parts.Length < 2)
-            throw new FormatException(
-                "Full name must contain at least two parts.");
-
-        FirstName = parts[0];
-        LastName = string.Join(' ', parts.Skip(1));
-
-        if (!IsValid(FirstName, LastName))
+        if (!TryNormalize(value, out var firstName, out var lastName))
             throw new FormatException("Invalid full name.");
+
+        FirstName = firstName;
+        LastName = lastName;
     }
 
     private FullNameValueObject(
         string firstName,
         string lastName)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(firstName);
-        ArgumentException.ThrowIfNullOrWhiteSpace(lastName);
+        ArgumentNullException.ThrowIfNull(firstName);
+        ArgumentNullException.ThrowIfNull(lastName);
 
-        FirstName = Normalize(firstName);
-        LastName = Normalize(lastName);
-
-        if (!IsValid(FirstName, LastName))
+        if (!TryNormalize(
+            firstName,
+            lastName,
+            out var normalizedFirstName,
+            out var normalizedLastName))
             throw new FormatException("Invalid full name.");
+
+        FirstName = normalizedFirstName;
+        LastName = normalizedLastName;
     }
 
-    private static string Normalize(string value)
+    private static bool TryNormalize(
+        string value,
+        out string firstName,
+        out string lastName)
     {
-        return string.Join(
-            ' ',
-            value.Split(
-                (char[]?)null,
-                StringSplitOptions.RemoveEmptyEntries));
-    }
+        firstName = string.Empty;
+        lastName = string.Empty;
 
-    private static bool IsValid(
-        string firstName,
-        string lastName)
-    {
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        var parts = value.Split(
+            (char[]?)null,
+            StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length < 2)
+            return false;
+
+        firstName = parts[0];
+        lastName = string.Join(' ', parts[1..]);
+
         var fullName = $"{firstName} {lastName}";
 
-        return fullName.Length >= 5
-            && fullName.Length <= 100;
+        if (fullName.Length is < MinLength or > MaxLength)
+        {
+            firstName = string.Empty;
+            lastName = string.Empty;
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool TryNormalize(
+        string firstName,
+        string lastName,
+        out string normalizedFirstName,
+        out string normalizedLastName)
+    {
+        normalizedFirstName = string.Empty;
+        normalizedLastName = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(firstName)
+            || string.IsNullOrWhiteSpace(lastName))
+            return false;
+
+        normalizedFirstName = string.Join(
+            ' ',
+            firstName.Split(
+                (char[]?)null,
+                StringSplitOptions.RemoveEmptyEntries));
+
+        normalizedLastName = string.Join(
+            ' ',
+            lastName.Split(
+                (char[]?)null,
+                StringSplitOptions.RemoveEmptyEntries));
+
+        var fullName = $"{normalizedFirstName} {normalizedLastName}";
+
+        if (fullName.Length is < MinLength or > MaxLength)
+        {
+            normalizedFirstName = string.Empty;
+            normalizedLastName = string.Empty;
+
+            return false;
+        }
+
+        return true;
     }
 
     public static FullNameValueObject From(
@@ -82,11 +137,11 @@ public sealed class FullNameValueObject
             fullName = Parse(value);
             return true;
         }
-        catch (ArgumentException)
+        catch (FormatException)
         {
             return false;
         }
-        catch (FormatException)
+        catch (ArgumentException)
         {
             return false;
         }
@@ -110,10 +165,12 @@ public sealed class FullNameValueObject
     }
 
     #region EF Core
+
     private FullNameValueObject()
     {
         FirstName = null!;
         LastName = null!;
     }
+
     #endregion
 }

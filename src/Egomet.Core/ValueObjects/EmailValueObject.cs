@@ -1,6 +1,7 @@
 
 using System;
-using System.Text.RegularExpressions;
+using System.Collections.Generic;
+using System.Globalization;
 using Egomet.Core.Abstraction;
 
 namespace Egomet.Core.ValueObjects;
@@ -10,12 +11,10 @@ public sealed class EmailValueObject
 {
     public string Value { get; }
 
-    private static readonly Regex EmailRegex = new(
-        @"^[^@\s]+@[^@\s]+\.[^@\s]+$",
-        RegexOptions.CultureInvariant |
-        RegexOptions.Compiled,
-        TimeSpan.FromMilliseconds(250)
-    );
+    private const int MaxLength = 254;
+    private const int MaxLocalLength = 64;
+    private const int MaxDomainLength = 253;
+    private const int MaxLabelLength = 63;
 
     private EmailValueObject(string value)
     {
@@ -23,48 +22,102 @@ public sealed class EmailValueObject
 
         value = value.Trim();
 
-        if (!IsValid(value))
-            throw new FormatException(
-                "Invalid email address.");
+        if (!TryNormalize(value, out var normalized))
+            throw new FormatException("Invalid email address.");
 
-        Value = Normalize(value);
+        Value = normalized;
     }
 
-    private static bool IsValid(string value)
+    private static bool TryNormalize(
+        string value,
+        out string normalized)
     {
-        if (value.Length > 254)
+        normalized = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(value))
             return false;
 
         var atIndex = value.IndexOf('@');
 
-        if (atIndex <= 0 || atIndex > 64)
+        if (atIndex <= 0 
+            || atIndex != value.LastIndexOf('@'))
             return false;
 
         var local = value[..atIndex];
         var domain = value[(atIndex + 1)..];
+
+        // Validate local part.
+        if (local.Length is 0 or > MaxLocalLength)
+            return false;
 
         if (local.StartsWith(".", StringComparison.Ordinal)
             || local.EndsWith(".", StringComparison.Ordinal)
             || local.Contains("..", StringComparison.Ordinal))
             return false;
 
-        if (domain.StartsWith(".", StringComparison.Ordinal)
-            || domain.EndsWith(".", StringComparison.Ordinal)
-            || domain.Contains("..", StringComparison.Ordinal))
+        foreach (var character in local)
+        {
+            if (char.IsAsciiLetterOrDigit(character))
+                continue;
+
+            if ("!#$%&'*+-/=?^_`{|}~.".Contains(character))
+                continue;
+
+            return false;
+        }
+
+        // Normalize and validate domain.
+        if (string.IsNullOrWhiteSpace(domain))
             return false;
 
-        return EmailRegex.IsMatch(value);
-    }
+        string asciiDomain;
 
-    private static string Normalize(string value)
-    {
-        return value.ToLowerInvariant();
+        try
+        {
+            var idn = new IdnMapping
+            {
+                UseStd3AsciiRules = true
+            };
+
+            asciiDomain = idn.GetAscii(domain)
+                .ToLowerInvariant();
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+
+        if (asciiDomain.Length > MaxDomainLength)
+            return false;
+
+        var labels = asciiDomain.Split('.');
+
+        if (labels.Length < 2)
+            return false;
+
+        foreach (var label in labels)
+        {
+            if (label.Length is 0 or > MaxLabelLength)
+                return false;
+
+            if (label.StartsWith("-", StringComparison.Ordinal)
+                || label.EndsWith("-", StringComparison.Ordinal))
+                return false;
+        }
+
+        // Normalize the complete email address.
+        var result = $"{local.ToLowerInvariant()}@{asciiDomain}";
+
+        if (result.Length > MaxLength)
+            return false;
+
+        normalized = result;
+
+        return true;
     }
 
     public static EmailValueObject Parse(string value)
-    {
-        return new(value);
-    }
+        => new(value);
 
     public static bool TryParse(
         string? value,
@@ -80,11 +133,11 @@ public sealed class EmailValueObject
             email = Parse(value);
             return true;
         }
-        catch (ArgumentException)
+        catch (FormatException)
         {
             return false;
         }
-        catch (FormatException)
+        catch (ArgumentException)
         {
             return false;
         }
