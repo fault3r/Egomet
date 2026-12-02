@@ -20,7 +20,7 @@ public sealed class EventMessage
     }
     
     #region ⤚EFCore
-    public EventMessage()
+    private EventMessage()
     {
         Type = null!;
         Payload = null!;
