@@ -105,6 +105,7 @@ public sealed class EmailValueObject
                 return false;
         }
 
+        // Normalize the complete email address.
         var result = $"{local.ToLowerInvariant()}@{asciiDomain}";
 
         if (result.Length > MaxLength)
