@@ -17,6 +17,5 @@ public abstract record DomainEvent
     }
 
     public override string ToString()
-        => $"[{OccurredOn:O}] {GetType().Name} (EventId={EventId})";
+        => @$"[{OccurredOn:O}] {GetType().Name} (EventId={EventId})";
 }
-

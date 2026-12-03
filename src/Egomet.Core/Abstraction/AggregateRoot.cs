@@ -4,10 +4,13 @@ using Egomet.Core.Interfaces;
 
 namespace Egomet.Core.Abstraction;
 
-public abstract class AggregateRoot<T, TId>(TId id)
-    : Entity<T, TId>(id), IAggregateRoot<TId>
+public abstract class AggregateRoot<T, TId>
+    : Entity<T, TId>, IAggregateRoot<TId>
     where T : AggregateRoot<T, TId>
 {
+    public AggregateRoot(TId id)
+        : base(id) { }
+
     private readonly List<IDomainEvent> events
         = [];
 
