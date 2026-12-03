@@ -8,24 +8,20 @@ public readonly struct Result
     public bool IsSuccess { get; init; }
     public string? Error { get; init; }
 
-    private Result(
-        bool isSuccess,
-        string? error)
+    private Result(bool isSuccess, string? error)
     {
         IsSuccess = isSuccess;
         Error = error;
     }
 
-    public bool IsFailure
-        => !IsSuccess;
+    public bool IsFailure => !IsSuccess;
 
     public static Result Success()
     {
         return new(true, null);
     }
 
-    public static Result Failure(
-        string error)
+    public static Result Failure(string error)
     {
         ArgumentException.ThrowIfNullOrEmpty(error);
 
@@ -50,8 +46,7 @@ public readonly struct Result<T>
         Value = value;
     }
 
-    public bool IsFailure
-        => !IsSuccess;
+    public bool IsFailure => !IsSuccess;
 
     public static Result<T> Success(
         T value)
