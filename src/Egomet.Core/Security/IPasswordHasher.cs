@@ -5,14 +5,9 @@ namespace Egomet.Core.Security;
 
 public interface IPasswordHasher
 {
-    string Compute(
-        string raw
-    );
+    string Compute(string raw);
 
-    bool Verify(
-        string raw,
-        string hash
-    );
-    
+    bool Verify(string raw, string hash);
+
     string DummyHash { get; }
 }

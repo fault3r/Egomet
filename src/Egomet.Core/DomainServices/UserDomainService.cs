@@ -71,7 +71,6 @@ public sealed class UserDomainService
             return Result<UserAggregate>.Failure(
                 "Invalid email or password.");
 
-        return Result<UserAggregate>
-            .Success(user);
+        return Result<UserAggregate>.Success(user);
     }
 }

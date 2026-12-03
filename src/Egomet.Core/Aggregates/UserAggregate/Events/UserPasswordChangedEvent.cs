@@ -27,6 +27,5 @@ public sealed record UserPasswordChangedEvent
     }
 
     public override string ToString()
-        => @$"{base.ToString()} | UserId={UserId},
-            Email={Email}, FullName={FullName}";
+        => @$"{base.ToString()} | UserId={UserId}, Email={Email}, FullName={FullName}";
 }

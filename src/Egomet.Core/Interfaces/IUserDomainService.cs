@@ -10,12 +10,12 @@ public interface IUserDomainService
 {
     Task<Result> VerifyAvailabilityAsync(
         EmailValueObject email,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken
     );
 
     Task<Result<UserAggregate>> VerifyCredentialsAsync(
         EmailValueObject email,
         string password,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken
     );
 }

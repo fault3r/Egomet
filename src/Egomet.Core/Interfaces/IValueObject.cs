@@ -3,5 +3,4 @@ using System;
 
 namespace Egomet.Core.Interfaces;
 
-public interface IValueObject
-{ }
+public interface IValueObject { }

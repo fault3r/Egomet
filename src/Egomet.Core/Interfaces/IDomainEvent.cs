@@ -5,7 +5,6 @@ namespace Egomet.Core.Interfaces;
 
 public interface IDomainEvent
 {
-    Guid EventId { get; }
-    
+    Guid EventId { get; }    
     DateTimeOffset OccurredOn { get; }
 }
