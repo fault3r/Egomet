@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Floating Darkroom</title>
+<title>Egomet</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
@@ -59,8 +59,8 @@ main { position: relative; z-index: 2; }
 #loginForm { position: relative; }
 
 .stage {
-    min-height: 55vh;
-    min-height: 55svh;
+    min-height: 45vh;
+    min-height: 45svh;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -124,6 +124,16 @@ h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 600; letter-spacing: -2px; 
 
 /* Login sections */
 .input-content { width: 100%; max-width: 390px; text-align: left; }
+
+/* Gentle floating motion for identity, password and login content */
+.stage:not(.intro) .input-content {
+    animation: sectionContentFloat 6s ease-in-out infinite;
+}
+
+@keyframes sectionContentFloat {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -5px; }
+}
 .step { font-size: 10px; letter-spacing: 3px; color: var(--green); margin-bottom: 18px; }
 .step-title { font-size: clamp(29px, 5vw, 39px); letter-spacing: -1.5px; margin-bottom: 10px; }
 .step-description { font-size: 13px; color: #81928c; margin-bottom: 30px; }
@@ -200,13 +210,13 @@ a:hover { color: white; text-shadow: 0 0 15px var(--green); }
 /* Original mouse flashlight */
 .flashlight {
     position: fixed; inset: 0; z-index: 3; pointer-events: none;
-    background: radial-gradient(circle 185px at var(--light-x) var(--light-y),
+    background: radial-gradient(circle 260px at var(--light-x) var(--light-y),
         transparent 0%, rgba(0,0,0,.12) 45%, rgba(0,0,0,.72) 100%);
     animation: flicker 7s infinite;
 }
 .light-glow {
     position: fixed; z-index: 3; pointer-events: none;
-    width: 430px; height: 430px;
+    width: 600px; height: 600px;
     left: var(--light-x); top: var(--light-y);
     transform: translate(-50%, -50%);
     background: radial-gradient(circle, rgba(0,166,147,.12), rgba(0,166,147,.025) 40%, transparent 70%);
@@ -376,7 +386,7 @@ a:hover { color: white; text-shadow: 0 0 15px var(--green); }
         <div class="input-content reveal">
             <div class="step">01 / IDENTITY</div>
             <h2 class="step-title">Who are you?</h2>
-            <p class="step-description">Every journey begins with a name.</p>
+            <p class="step-description">Give your identity a shape.</p>
             <div class="field">
                 <label for="username">USERNAME</label>
                 <input type="text" id="username" placeholder="Enter your username" autocomplete="username" required>
@@ -386,7 +396,7 @@ a:hover { color: white; text-shadow: 0 0 15px var(--green); }
 
     <section class="stage">
         <div class="input-content reveal">
-            <div class="step">02 / SECURITY</div>
+            <div class="step">02 / PASSWORD</div>
             <h2 class="step-title">Your secret.</h2>
             <p class="step-description">Some doors require a secret to open.</p>
             <div class="field">
@@ -398,8 +408,8 @@ a:hover { color: white; text-shadow: 0 0 15px var(--green); }
 
     <section class="stage">
         <div class="input-content reveal">
-            <div class="step">03 / THE JOURNEY</div>
-            <h2 class="step-title">Ready to enter?</h2>
+            <div class="step">03 / LOGIN</div>
+            <h2 class="step-title">Come closer!</h2>
             <p class="step-description">Everything is waiting for you.</p>
             <div class="options">
                 <label class="remember"><input type="checkbox"> Remember me</label>
