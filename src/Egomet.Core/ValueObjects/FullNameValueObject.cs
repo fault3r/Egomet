@@ -164,13 +164,11 @@ public sealed class FullNameValueObject
         yield return LastName;
     }
 
-    #region EF Core
-
+    #region ⤚EFCore
     private FullNameValueObject()
     {
         FirstName = null!;
         LastName = null!;
     }
-
     #endregion
 }

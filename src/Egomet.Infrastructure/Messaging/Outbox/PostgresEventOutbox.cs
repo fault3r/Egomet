@@ -34,17 +34,20 @@ public sealed class PostgresEventOutbox(
 
             var eventType = domainEvent.GetType();
 
-            return new EventMessage
-            {
-                Id = Guid.NewGuid(),
-                Type = eventType.AssemblyQualifiedName
+            return new EventMessage(
+                id: Guid.NewGuid(),
+                type: eventType.AssemblyQualifiedName
                     ?? throw new InvalidOperationException(
-                        $"Could not resolve type name for {eventType.Name}."),
-                Payload = JsonSerializer
-                    .Serialize(domainEvent, eventType, JsonOptions),
-                Timestamp = DateTimeOffset.UtcNow,
-                CorrelationId = correlationId
-            };
+                        $"Could not resolve type name for {eventType.Name}."
+                    ),
+                payload: JsonSerializer.Serialize(
+                    domainEvent,
+                    eventType,
+                    JsonOptions
+                ),
+                timestamp: DateTimeOffset.UtcNow,
+                correlationId: correlationId
+            );
         });
 
         await _context.Events.AddRangeAsync(messages, cancellationToken);

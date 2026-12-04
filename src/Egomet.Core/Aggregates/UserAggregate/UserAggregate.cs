@@ -126,7 +126,7 @@ public sealed class UserAggregate
         RaiseEvent(new UserStatusChangedEvent(Id, Email, Status));
     }
 
-    #region EF Core
+    #region ⤚EFCore
     private UserAggregate(
         IdentityValueObject id)
         : base(id)
