@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floating Darkroom</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --green: #00A693;
+    --green-light: #40CDB8;
+    --light-x: 50vw;
+    --light-y: 50vh;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+    scroll-behavior: smooth;
+    scroll-snap-type: y proximity;
+}
+
+body {
+    background: #020706;
+    color: #e9f1ef;
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+}
+
+/* Original Darkroom atmosphere */
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(ellipse at 50% 50%, #10221e 0%, #07110e 40%, #020706 85%);
+}
+
+.orb {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle, rgba(0,166,147,.20), rgba(0,166,147,.03) 45%, transparent 70%);
+    filter: blur(3px);
+    animation: drift 16s ease-in-out infinite alternate;
+}
+.orb.one { width: 300px; height: 300px; top: 8%; left: 10%; }
+.orb.two { width: 240px; height: 240px; bottom: 5%; right: 12%; animation-delay: -5s; animation-duration: 21s; }
+.orb.three { width: 180px; height: 180px; top: 60%; left: 65%; animation-delay: -9s; animation-duration: 18s; }
+
+@keyframes drift {
+    0% { transform: translate(0,0) scale(.8); }
+    50% { transform: translate(50px,-45px) scale(1.2); }
+    100% { transform: translate(-30px,35px) scale(.9); }
+}
+
+main { position: relative; z-index: 2; }
+#loginForm { position: relative; }
+
+.stage {
+    min-height: 55vh;
+    min-height: 55svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 25px;
+    scroll-snap-align: start;
+    position: relative;
+    text-align: center;
+}
+
+.stage.intro {
+    min-height: 85vh;
+    min-height: 85svh;
+    gap: 20px;
+    isolation: isolate;
+}
+
+.stage:last-child {
+    min-height: 70vh;
+    min-height: 70svh;
+}
+
+/* Content entrance */
+.reveal {
+    opacity: 0;
+    transform: translateY(55px) scale(.96);
+    filter: blur(8px);
+    transition: opacity 1s ease, transform 1.2s cubic-bezier(.16,1,.3,1), filter 1s ease;
+}
+.stage.visible .reveal {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+}
+.stage .reveal:nth-child(2) { transition-delay: .12s; }
+.stage .reveal:nth-child(3) { transition-delay: .24s; }
+
+/* Welcome */
+.logo {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 20px;
+    border: 1px solid rgba(0,166,147,.4);
+    background: rgba(0,166,147,.10);
+    color: var(--green-light);
+    font-size: 30px;
+    box-shadow: 0 0 40px rgba(0,166,147,.15);
+    animation: logoFloat 5s ease-in-out infinite;
+    position: relative;
+    z-index: 3;
+}
+@keyframes logoFloat {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-12px) rotate(5deg); }
+}
+h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 600; letter-spacing: -2px; position: relative; z-index: 3; }
+.subtitle { color: #81928c; font-size: 14px; letter-spacing: .3px; position: relative; z-index: 3; }
+
+/* Login sections */
+.input-content { width: 100%; max-width: 390px; text-align: left; }
+.step { font-size: 10px; letter-spacing: 3px; color: var(--green); margin-bottom: 18px; }
+.step-title { font-size: clamp(29px, 5vw, 39px); letter-spacing: -1.5px; margin-bottom: 10px; }
+.step-description { font-size: 13px; color: #81928c; margin-bottom: 30px; }
+.field label { display: block; color: #a4b3ad; font-size: 11px; letter-spacing: 2px; margin-bottom: 12px; }
+.field input {
+    width: 100%; height: 55px; padding: 0 16px;
+    color: white; font-family: inherit; font-size: 14px;
+    background: rgba(0,166,147,.035);
+    border: none; border-bottom: 1px solid rgba(150,190,180,.3);
+    outline: none; transition: .4s;
+}
+.field input::placeholder { color: #53615e; }
+.field input:focus {
+    border-color: var(--green-light);
+    background: rgba(0,166,147,.07);
+    box-shadow: 0 8px 20px -15px var(--green);
+}
+
+.options {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: #849591; margin: 25px 0;
+}
+.remember { display: flex; align-items: center; gap: 8px; }
+.remember input { accent-color: var(--green); }
+a { color: var(--green-light); text-decoration: none; transition: .3s; }
+a:hover { color: white; text-shadow: 0 0 15px var(--green); }
+
+.login-button {
+    width: 100%; height: 54px;
+    border: 1px solid rgba(0,166,147,.5); border-radius: 8px;
+    background: rgba(0,166,147,.13); color: var(--green-light);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: .4s;
+    animation: buttonFloat 5s ease-in-out infinite;
+}
+@keyframes buttonFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+.login-button:hover {
+    background: var(--green); color: #02100d; border-color: var(--green-light);
+    box-shadow: 0 0 35px rgba(0,166,147,.3);
+}
+
+.final-content { text-align: center; }
+.final-symbol { font-size: 45px; color: var(--green-light); margin-bottom: 25px; animation: logoFloat 5s ease-in-out infinite; }
+.final-content h2 { font-size: 30px; margin-bottom: 15px; }
+.final-content p { color: #81928c; font-size: 13px; margin-bottom: 25px; }
+.footer { color: #64736f; font-size: 12px; }
+
+/* Scroll hint and progress */
+.scroll-hint {
+    position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+    z-index: 6; pointer-events: none;
+    display: flex; align-items: center; flex-direction: column; gap: 9px;
+    color: #62716c; font-size: 9px; letter-spacing: 3px; transition: opacity .4s;
+}
+.scroll-arrow {
+    width: 18px; height: 18px;
+    border-right: 1px solid var(--green); border-bottom: 1px solid var(--green);
+    transform: rotate(45deg); animation: arrowFloat 1.8s infinite;
+}
+@keyframes arrowFloat {
+    0%, 100% { transform: translateY(0) rotate(45deg); }
+    50% { transform: translateY(7px) rotate(45deg); }
+}
+.progress {
+    position: fixed; right: 28px; top: 50%; transform: translateY(-50%);
+    z-index: 7; display: flex; flex-direction: column; gap: 15px;
+}
+.progress-dot { width: 6px; height: 6px; border-radius: 50%; background: #34443f; transition: .4s; }
+.progress-dot.active { background: var(--green-light); box-shadow: 0 0 12px var(--green); transform: scale(1.5); }
+
+/* Original mouse flashlight */
+.flashlight {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(circle 185px at var(--light-x) var(--light-y),
+        transparent 0%, rgba(0,0,0,.12) 45%, rgba(0,0,0,.72) 100%);
+    animation: flicker 7s infinite;
+}
+.light-glow {
+    position: fixed; z-index: 3; pointer-events: none;
+    width: 430px; height: 430px;
+    left: var(--light-x); top: var(--light-y);
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(0,166,147,.12), rgba(0,166,147,.025) 40%, transparent 70%);
+    mix-blend-mode: screen;
+}
+@keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .97; }
+    51% { opacity: 1; }
+}
+
+/* Floating particles */
+#particles { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+
+/* Grain */
+.noise {
+    position: fixed; inset: 0; z-index: 4; opacity: .055; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+}
+
+/* Atom: isolated styles; no original atom background, HUD, labels or decorative scene */
+#atom-explorer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+}
+#atom-explorer .aura {
+    position: absolute;
+    width: 150px; height: 150px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,220,.19), rgba(0,190,180,.055) 40%, transparent 70%);
+    filter: blur(12px); transform: translate(-50%,-50%);
+    pointer-events: none; transition: background 1.4s ease;
+}
+#atom-explorer .creature {
+    position: absolute; left: 50%; top: 50%;
+    width: 104px; height: 104px;
+    transform: translate(-50%,-50%) scale(.70);
+    transform-origin: center;
+    filter: drop-shadow(0 0 12px rgba(0,255,220,.45));
+    z-index: 2; pointer-events: none;
+    transition: filter 1.2s ease;
+}
+#atom-explorer .core {
+    position: absolute; left: 50%; top: 50%;
+    width: 26px; height: 26px; border-radius: 50%;
+    transform: translate(-50%,-50%);
+    background: radial-gradient(circle at 30% 25%,#eaffff,#65ffed 30%,#00a99f 75%);
+    box-shadow: 0 0 18px #00ffe1,0 0 42px rgba(0,255,220,.7),0 0 75px rgba(0,255,220,.3);
+    z-index: 5; transition: background 1.2s ease,box-shadow 1.2s ease;
+}
+#atom-explorer .orbit {
+    position: absolute; left: 50%; top: 50%;
+    width: 100%; height: 43%;
+    border: 1px solid rgba(64,255,234,.8); border-radius: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 9px rgba(0,255,220,.17);
+    transition: border-color 1.2s ease,box-shadow 1.2s ease;
+}
+#atom-explorer .electron {
+    position: absolute; top: -4px; left: 50%;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #e5fffc;
+    box-shadow: 0 0 12px #00ffe1,0 0 20px #00cdbb;
+    transition: background 1.2s ease,box-shadow 1.2s ease;
+}
+#atom-explorer .core::before {
+    content: ""; position: absolute; inset: -8px; border-radius: 50%;
+    background: conic-gradient(from 0deg,transparent 0deg,rgba(105,255,235,.12) 28deg,#a0fff0 48deg,transparent 70deg,rgba(0,255,220,.65) 112deg,transparent 145deg,rgba(143,255,239,.8) 190deg,transparent 218deg,rgba(0,255,220,.45) 265deg,transparent 300deg,rgba(180,255,245,.7) 330deg,transparent 360deg);
+    -webkit-mask: radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+    mask: radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+    animation: solar-corona-spin 5s linear infinite; opacity: .9; pointer-events: none;
+}
+#atom-explorer .core::after {
+    content: ""; position: absolute; inset: -5px; border-radius: 50%;
+    background: conic-gradient(from 170deg,transparent,rgba(99,255,231,.65),transparent 32%,rgba(198,255,248,.9),transparent 62%,rgba(0,255,220,.6),transparent);
+    filter: blur(2px); opacity: .7;
+    animation: solar-corona-pulse 2.8s ease-in-out infinite alternate; pointer-events: none;
+}
+@keyframes solar-corona-spin { to { transform: rotate(360deg); } }
+@keyframes solar-corona-pulse {
+    from { transform: scale(.88) rotate(-12deg); opacity: .35; }
+    to { transform: scale(1.12) rotate(18deg); opacity: .9; }
+}
+#atom-explorer .wave {
+    position: absolute; left: 50%; top: 50%;
+    width: 35px; height: 35px;
+    border: 1px solid rgba(30,255,224,.8); border-radius: 50%;
+    transform: translate(-50%,-50%);
+    animation: ex-wave 3.6s ease-out infinite;
+    transition: border-color 1.2s ease;
+}
+#atom-explorer .wave:nth-child(2) { animation-delay: .9s; }
+#atom-explorer .wave:nth-child(3) { animation-delay: 1.8s; }
+#atom-explorer .wave:nth-child(4) { animation-delay: 2.7s; }
+@keyframes ex-wave {
+    0% { width: 35px; height: 35px; opacity: .8; }
+    100% { width: 245px; height: 245px; opacity: 0; }
+}
+#atom-explorer.red-mode .aura {
+    background: radial-gradient(circle,rgba(255,35,65,.23),rgba(191,25,56,.07) 40%,transparent 70%);
+}
+#atom-explorer.red-mode .creature { filter: drop-shadow(0 0 15px rgba(255,45,70,.65)); }
+#atom-explorer.red-mode .core {
+    background: radial-gradient(circle at 30% 25%,#fff0f0,#ff8290 30%,#bd102f 75%);
+    box-shadow: 0 0 18px #ff334f,0 0 42px rgba(255,30,65,.75),0 0 75px rgba(255,30,65,.35);
+}
+#atom-explorer.red-mode .orbit { border-color: rgba(255,90,112,.85); box-shadow: 0 0 10px rgba(255,40,70,.25); }
+#atom-explorer.red-mode .electron { background: #fff0f2; box-shadow: 0 0 12px #ff3858,0 0 20px #ff1f48; }
+#atom-explorer.red-mode .wave { border-color: rgba(255,65,91,.85); }
+#atom-explorer .click-ripple {
+    position: absolute; width: 14px; height: 14px;
+    border: 1px solid rgba(116,255,239,.95); border-radius: 50%;
+    transform: translate(-50%,-50%); pointer-events: none; z-index: 3;
+    animation: click-ripple 1.1s ease-out forwards;
+    box-shadow: 0 0 15px rgba(0,255,220,.45);
+}
+@keyframes click-ripple {
+    0% { width: 12px; height: 12px; opacity: 1; }
+    100% { width: 110px; height: 110px; opacity: 0; }
+}
+
+@media(max-width: 480px) {
+    .progress { right: 14px; }
+    .input-content { max-width: 320px; }
+    .stage { padding: 55px 35px; }
+    #atom-explorer .creature { transform: translate(-50%,-50%) scale(.62); }
+}
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="background"></div>
+<div class="orb one"></div>
+<div class="orb two"></div>
+<div class="orb three"></div>
+
+<main>
+<form id="loginForm">
+
+    <section class="stage intro" id="welcomeStage">
+        <div id="atom-explorer" aria-hidden="true">
+            <div class="aura" id="ex-aura"></div>
+            <div class="creature" id="ex-creature">
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="wave"></div>
+                <div class="orbit" id="ex-o1"><div class="electron"></div></div>
+                <div class="orbit" id="ex-o2"><div class="electron"></div></div>
+                <div class="orbit" id="ex-o3"><div class="electron"></div></div>
+                <div class="core"></div>
+            </div>
+        </div>
+
+        <div class="logo reveal">✦</div>
+        <h1 class="reveal">Welcome back.</h1>
+        <p class="subtitle reveal">The world is dark. Your journey isn't.</p>
+    </section>
+
+    <section class="stage">
+        <div class="input-content reveal">
+            <div class="step">01 / IDENTITY</div>
+            <h2 class="step-title">Who are you?</h2>
+            <p class="step-description">Every journey begins with a name.</p>
+            <div class="field">
+                <label for="username">USERNAME</label>
+                <input type="text" id="username" placeholder="Enter your username" autocomplete="username" required>
+            </div>
+        </div>
+    </section>
+
+    <section class="stage">
+        <div class="input-content reveal">
+            <div class="step">02 / SECURITY</div>
+            <h2 class="step-title">Your secret.</h2>
+            <p class="step-description">Some doors require a secret to open.</p>
+            <div class="field">
+                <label for="password">PASSWORD</label>
+                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+            </div>
+        </div>
+    </section>
+
+    <section class="stage">
+        <div class="input-content reveal">
+            <div class="step">03 / THE JOURNEY</div>
+            <h2 class="step-title">Ready to enter?</h2>
+            <p class="step-description">Everything is waiting for you.</p>
+            <div class="options">
+                <label class="remember"><input type="checkbox"> Remember me</label>
+                <a href="#">Forgot password?</a>
+            </div>
+            <button class="login-button" type="submit">Enter the darkness →</button>
+        </div>
+    </section>
+
+    <section class="stage">
+        <div class="final-content reveal">
+            <div class="final-symbol">✧</div>
+            <h2>New here?</h2>
+            <p>Every great journey has a beginning.</p>
+            <div class="footer">Don't have an account? <a href="#">Create one</a></div>
+        </div>
+    </section>
+
+</form>
+</main>
+
+<canvas id="particles"></canvas>
+<div class="flashlight"></div>
+<div class="light-glow"></div>
+
+<div class="progress" id="progress">
+    <div class="progress-dot active"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+</div>
+
+<div class="scroll-hint" id="scrollHint">
+    <span>by: fault3r.</span>
+    <div class="scroll-arrow"></div>
+</div>
+
+<div class="noise"></div>
+
+<script>
+// Mouse-following flashlight
+const rootStyle = document.documentElement;
+let mouseX = innerWidth / 2, mouseY = innerHeight / 2;
+let currentX = mouseX, currentY = mouseY;
+
+document.addEventListener('pointermove', event => {
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+});
+
+function animateFlashlight() {
+    currentX += (mouseX - currentX) * .12;
+    currentY += (mouseY - currentY) * .12;
+    rootStyle.style.setProperty('--light-x', currentX + 'px');
+    rootStyle.style.setProperty('--light-y', currentY + 'px');
+    requestAnimationFrame(animateFlashlight);
+}
+animateFlashlight();
+
+// Floating particles
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [], width = 0, height = 0;
+
+function resizeParticles() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    width = innerWidth;
+    height = innerHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    particles = Array.from({length: 130}, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 1.8 + .3,
+        speed: Math.random() * .4 + .08,
+        drift: (Math.random() - .5) * .4
+    }));
+}
+window.addEventListener('resize', resizeParticles);
+resizeParticles();
+
+function animateParticles() {
+    ctx.clearRect(0, 0, width, height);
+    particles.forEach(p => {
+        p.y -= p.speed;
+        p.x += p.drift;
+        if (p.y < 0) p.y = height;
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+
+        const distance = Math.hypot(p.x - currentX, p.y - currentY);
+        if (distance < 260) {
+            const alpha = (1 - distance / 260) * .8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(100,255,220,${alpha})`;
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = '#00A693';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    });
+    requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// Scroll reveal and section progress
+const stages = [...document.querySelectorAll('.stage')];
+const dots = [...document.querySelectorAll('.progress-dot')];
+const scrollHint = document.getElementById('scrollHint');
+
+const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+        else entry.target.classList.remove('visible');
+    });
+}, { threshold: .35 });
+stages.forEach(stage => revealObserver.observe(stage));
+
+const progressObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const index = stages.indexOf(entry.target);
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+        scrollHint.style.opacity = index === stages.length - 1 ? '0' : '1';
+    });
+}, { threshold: .6 });
+stages.forEach(stage => progressObserver.observe(stage));
+
+// Turquoise Nova atom engine
+(() => {
+    const atomRoot = document.getElementById('atom-explorer');
+    if (!atomRoot || atomRoot.dataset.running) return;
+    atomRoot.dataset.running = '1';
+
+    const stage = document.getElementById('welcomeStage');
+    const atom = atomRoot.querySelector('#ex-creature');
+    const aura = atomRoot.querySelector('#ex-aura');
+    const orbits = ['#ex-o1', '#ex-o2', '#ex-o3'].map(selector => atomRoot.querySelector(selector));
+
+    let w = 0, h = 0;
+    let x = .5, y = .48, tx = .5, ty = .48;
+    let angle = 0, spin = 0, last = 0;
+    let state = 'moving', timer = 0, speed = .000075;
+    let clickDestination = false;
+
+    const rand = (min, max) => min + Math.random() * (max - min);
+
+    function resizeAtom() {
+        w = atomRoot.clientWidth;
+        h = atomRoot.clientHeight;
+    }
+    new ResizeObserver(resizeAtom).observe(atomRoot);
+    resizeAtom();
+
+    function chooseDestination() {
+        tx = rand(.12, .88);
+        ty = rand(.15, .83);
+        speed = rand(.000045, .000095);
+        clickDestination = false;
+        state = 'moving';
+    }
+
+    function rest() {
+        state = 'resting';
+        timer = rand(2500, 9000);
+    }
+
+    // Clicking within the welcome area sets the atom's next destination.
+    stage.addEventListener('pointerdown', event => {
+        const rect = atomRoot.getBoundingClientRect();
+        tx = Math.max(.06, Math.min(.94, (event.clientX - rect.left) / rect.width));
+        ty = Math.max(.08, Math.min(.92, (event.clientY - rect.top) / rect.height));
+        speed = .00011;
+        clickDestination = true;
+        state = 'moving';
+
+        const ripple = document.createElement('span');
+        ripple.className = 'click-ripple';
+        ripple.style.left = (event.clientX - rect.left) + 'px';
+        ripple.style.top = (event.clientY - rect.top) + 'px';
+        atomRoot.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove(), {once: true});
+    });
+
+    function frame(now) {
+        const dt = Math.min(now - last || 16, 40);
+        last = now;
+
+        if (state === 'moving') {
+            const dx = tx - x, dy = ty - y;
+            if (Math.hypot(dx * w, dy * h) < 7) {
+                if (clickDestination) {
+                    state = 'resting';
+                    timer = rand(1800, 4200);
+                    clickDestination = false;
+                } else {
+                    rest();
+                }
+            } else {
+                x += dx * (1 - Math.exp(-speed * dt));
+                y += dy * (1 - Math.exp(-speed * dt));
+                const targetAngle = Math.atan2(dy, dx);
+                const difference = Math.atan2(Math.sin(targetAngle - angle), Math.cos(targetAngle - angle));
+                angle += difference * Math.min(1, dt * .0015);
+            }
+        } else {
+            timer -= dt;
+            if (timer <= 0) chooseDestination();
+        }
+
+        spin += dt * .00055;
+        const px = x * w, py = y * h;
+
+        atom.style.left = px + 'px';
+        atom.style.top = py + 'px';
+        atom.style.transform = `translate(-50%,-50%) scale(.70) rotate(${angle * 180 / Math.PI}deg)`;
+        aura.style.left = px + 'px';
+        aura.style.top = py + 'px';
+
+        orbits[0].style.transform = `translate(-50%,-50%) rotate(${spin * 55}deg)`;
+        orbits[1].style.transform = `translate(-50%,-50%) rotate(${60 - spin * 43}deg)`;
+        orbits[2].style.transform = `translate(-50%,-50%) rotate(${-60 + spin * 36}deg)`;
+
+        requestAnimationFrame(frame);
+    }
+
+    function redCycle() {
+        const redDuration = rand(2200, 4800);
+        const normalDuration = rand(6500, 14500);
+        setTimeout(() => {
+            atomRoot.classList.add('red-mode');
+            setTimeout(() => {
+                atomRoot.classList.remove('red-mode');
+                redCycle();
+            }, redDuration);
+        }, normalDuration);
+    }
+
+    chooseDestination();
+    requestAnimationFrame(frame);
+    redCycle();
+})();
+
+// Demo form submission; connect this to your authentication endpoint.
+document.getElementById('loginForm').addEventListener('submit', event => {
+    event.preventDefault();
+    alert('Connect your authentication API here.');
+});
+</script>
+</body>
+</html>

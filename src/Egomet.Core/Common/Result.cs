@@ -48,16 +48,14 @@ public readonly struct Result<T>
 
     public bool IsFailure => !IsSuccess;
 
-    public static Result<T> Success(
-        T value)
+    public static Result<T> Success(T value)
     {
         ArgumentNullException.ThrowIfNull(value);
 
         return new(true, null, value);
     }
 
-    public static Result<T> Failure(
-        string error)
+    public static Result<T> Failure(string error)
     {
         ArgumentException.ThrowIfNullOrEmpty(error);
 

@@ -1,10 +1,9 @@
 
 using System;
-using Egomet.Infrastructure.Settings;
-using Egomet.Infrastructure.Exceptions;
-using Egomet.Infrastructure.DependencyInjection;
-using Serilog;
 using Egomet.Api.Logging;
+using Egomet.Infrastructure.Settings;
+using Egomet.Infrastructure.DependencyInjection;
+using Egomet.Infrastructure.Exceptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,8 +20,8 @@ builder.Services.AddInfrastructure(builder.Configuration);
 var app = builder.Build();
 
 app.MapGet("/", () =>
-    $"Name: {settings.Name}\nVersion: {settings.Version}");
+    $"Service Name: {settings.Name}\nVersion: {settings.Version}");
 
-Log.Information($"{settings.Name} service started.");
+app.Logger.LogInformation("service started.");
 
 app.Run();
