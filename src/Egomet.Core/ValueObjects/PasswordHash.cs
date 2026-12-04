@@ -1,6 +1,7 @@
 
 using System;
 using Egomet.Core.Abstraction;
+using Egomet.Core.Exceptions;
 
 namespace Egomet.Core.ValueObjects;
 
@@ -9,29 +10,35 @@ public sealed class PasswordHashValueObject
 {
     public string Value { get; }
 
-    private PasswordHashValueObject(
-        string value)
+    public const int MaxLength = 4096;
+
+    private PasswordHashValueObject(string value)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        ArgumentNullException.ThrowIfNull(value);
 
-        if (!IsValid(value))
-            throw new FormatException(
-                "Invalid password hash.");
+        if (!TryValidate(value, out var validated))
+            throw new DomainException("Invalid password hash.");
 
-        Value = value;
+        Value = validated;
     }
 
-    private static bool IsValid(
-        string value)
+    private static bool TryValidate(
+        string? value,
+        out string validated)
     {
-        return value.Length <= 4096;
+        validated = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(value) ||
+            value.Length > MaxLength)
+            return false;
+
+        validated = value;
+
+        return true;
     }
 
-    public static PasswordHashValueObject Parse(
-        string value)
-    {
-        return new(value); 
-    }
+    public static PasswordHashValueObject Parse(string value)
+        => new(value);
 
     public static bool TryParse(
         string? value,
@@ -39,13 +46,10 @@ public sealed class PasswordHashValueObject
     {
         hash = null;
 
-        if (string.IsNullOrWhiteSpace(value))
+        if (!TryValidate(value, out var validated))
             return false;
 
-        if (!IsValid(value))
-            return false;
-
-        hash = new PasswordHashValueObject(value);
+        hash = new(validated);
 
         return true;
     }
@@ -55,15 +59,11 @@ public sealed class PasswordHashValueObject
 
     public static implicit operator string(
         PasswordHashValueObject hash)
-    {
-        return hash.Value;
-    }
+        => hash.Value;
 
     public static explicit operator PasswordHashValueObject(
         string value)
-    {
-        return Parse(value); 
-    }
+        => Parse(value);
 
     protected override IEnumerable<object?> GetEqualityComponents()
     {
