@@ -1,5 +1,6 @@
 ﻿
 using System;
+using Xunit;
 
 namespace Egomet.Tests;
 
@@ -10,5 +11,6 @@ public class JITTest
     {
         Console.WriteLine("test started..");
 
+        Assert.True(true);
     }
 }

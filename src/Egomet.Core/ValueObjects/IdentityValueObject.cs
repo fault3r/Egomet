@@ -1,6 +1,7 @@
 
 using System;
 using Egomet.Core.Abstraction;
+using Egomet.Core.Exceptions;
 
 namespace Egomet.Core.ValueObjects;
 
@@ -9,42 +10,47 @@ public sealed class IdentityValueObject
 {
     public Guid Value { get; }
 
-    private IdentityValueObject(
-        Guid value)
+    private IdentityValueObject(Guid value)
     {
         if (value == Guid.Empty)
-            throw new ArgumentException(
-                "Identity cannot be empty.", nameof(value));
+            throw new DomainException("Invalid identity.");
 
         Value = value;
     }
 
-    private IdentityValueObject(
-        string value)
+    private IdentityValueObject(string value)
     {
-        ArgumentNullException.ThrowIfNull(value);
+        if (!TryValidate(value, out var validated))
+            throw new DomainException("Invalid identity.");
 
-        value = value.Trim();
-
-        if (!Guid.TryParse(value, out var guid)
-            || guid == Guid.Empty)
-                throw new FormatException(
-                    "Invalid identity.");
-
-        Value = guid;
+        Value = validated;
     }
 
-    public static IdentityValueObject From(
-        Guid value)
+    private static bool TryValidate(
+        string? value,
+        out Guid validated)
     {
-        return new(value);
+        validated = Guid.Empty;
+
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        if (!Guid.TryParse(value.Trim(), out var guid))
+            return false;
+
+        if (guid == Guid.Empty)
+            return false;
+
+        validated = guid;
+
+        return true;
     }
 
-    public static IdentityValueObject Parse(
-        string value)
-    {
-        return new(value);
-    }
+    public static IdentityValueObject From(Guid guid)
+        => new(guid);
+
+    public static IdentityValueObject Parse(string value)
+        => new(value);
 
     public static bool TryParse(
         string? value,
@@ -52,14 +58,10 @@ public sealed class IdentityValueObject
     {
         identity = null;
 
-        if (string.IsNullOrWhiteSpace(value))
+        if (!TryValidate(value, out _))
             return false;
 
-        if (!Guid.TryParse(value.Trim(), out var guid)
-            || guid == Guid.Empty)
-                return false;
-
-        identity = new IdentityValueObject(guid);
+        identity = new(value!);
 
         return true;
     }
@@ -69,15 +71,11 @@ public sealed class IdentityValueObject
 
     public static implicit operator string(
         IdentityValueObject identity)
-    {
-        return identity.ToString(); 
-    }
+        => identity.ToString();
 
     public static explicit operator IdentityValueObject(
         string value)
-    {
-        return Parse(value);
-    }
+        => Parse(value);
 
     protected override IEnumerable<object?> GetEqualityComponents()
     {

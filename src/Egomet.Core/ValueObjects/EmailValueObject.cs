@@ -10,7 +10,7 @@ public sealed class EmailValueObject
 {
     public string Value { get; }
 
-    private const int MaxLength = 254;
+    public const int MaxLength = 254;
 
     private EmailValueObject(string value)
     {
@@ -23,7 +23,7 @@ public sealed class EmailValueObject
     }
 
     private static bool TryValidate(
-        string value,
+        string? value,
         out string validated)
     {
         validated = string.Empty;
@@ -38,7 +38,8 @@ public sealed class EmailValueObject
 
         var atIndex = value.IndexOf('@');
 
-        if (atIndex <= 0 || atIndex != value.LastIndexOf('@'))
+        if (atIndex <= 0 ||
+            atIndex != value.LastIndexOf('@'))
             return false;
 
         var domain = value[(atIndex + 1)..];
@@ -59,15 +60,15 @@ public sealed class EmailValueObject
         => new(value);
 
     public static bool TryParse(
-        string value,
+        string? value,
         out EmailValueObject? email)
     {
         email = null;
 
-        if (value is null || !TryValidate(value, out var validated))
+        if (!TryValidate(value, out var validated))
             return false;
 
-        email = new EmailValueObject(validated);
+        email = new(validated);
 
         return true;
     }
