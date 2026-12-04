@@ -43,7 +43,6 @@ public sealed class PostgresEventOutbox(
                 Payload = JsonSerializer
                     .Serialize(domainEvent, eventType, JsonOptions),
                 Timestamp = DateTimeOffset.UtcNow,
-                Published = false,
                 CorrelationId = correlationId
             };
         });
