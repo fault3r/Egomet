@@ -41,21 +41,22 @@ public sealed class PostgresEventOutbox(
                         $"Could not resolve type name for {eventType.Name}."
                     ),
                 payload: JsonSerializer.Serialize(
-                    domainEvent,
-                    eventType,
-                    JsonOptions
+                    value: domainEvent,
+                    inputType: eventType,
+                    options: JsonOptions
                 ),
                 timestamp: DateTimeOffset.UtcNow,
                 correlationId: correlationId
             );
         });
 
-        await _context.Events.AddRangeAsync(messages, cancellationToken);
+        await _context.Events
+            .AddRangeAsync(messages, cancellationToken);
     }
 
     public async Task<IEnumerable<EventMessage>> DequeueAsync(
         int count,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
 
@@ -70,15 +71,16 @@ public sealed class PostgresEventOutbox(
 
     public async Task MarkAsPublishedAsync(
         Guid messageId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         var message = await _context.Events
             .FirstOrDefaultAsync(
-                p => p.Id == messageId,
+                predicate: p => p.Id == messageId,
                 cancellationToken
             ) ?? throw new InvalidOperationException(
-                $"Outbox message with ID '{messageId}' was not found.");
-
+                $"Outbox message with ID '{messageId}' was not found."
+            );
+            
         message.MarkAsPublished();
 
         await _context.SaveChangesAsync(cancellationToken);

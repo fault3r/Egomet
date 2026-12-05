@@ -11,10 +11,8 @@ public sealed class PostgresSettings
     public required string Password { get; init; }
     public required string Database { get; init; }
 
-    public string ToConnectionString() => @$"
-        Host={Host};
-        Port={Port};
-        Username={Username};
-        Password={Password};
-        Database={Database};";
+    public string ToConnectionString()
+        => $"Host={Host};Port={Port};" +
+            $"Username={Username};Password={Password};" +
+            $"Database={Database};";
 }

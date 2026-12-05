@@ -58,7 +58,8 @@ public sealed class UserDomainService
                 hash: _passwordHasher.DummyHash
             );
 
-            return Result<UserAggregate>.Failure("Invalid email or password.");
+            return Result<UserAggregate>
+                .Failure("Invalid email or password.");
         }
 
         var isPasswordValid = _passwordHasher.Verify(
@@ -67,7 +68,8 @@ public sealed class UserDomainService
         );
 
         if (!isPasswordValid)
-            return Result<UserAggregate>.Failure("Invalid email or password.");
+            return Result<UserAggregate>
+                .Failure("Invalid email or password.");
 
         return Result<UserAggregate>.Success(user);
     }

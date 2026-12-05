@@ -19,7 +19,8 @@ public static class PostgresExtensions
             .GetSection(nameof(PostgresSettings))
             .Get<PostgresSettings>()
             ?? throw new InfrastructureException(
-                $"Missing or invalid configuration section '{nameof(PostgresSettings)}'.");
+                $"Missing or invalid configuration section '{nameof(PostgresSettings)}'."
+            );
 
         var connectionString = settings.ToConnectionString();
 
