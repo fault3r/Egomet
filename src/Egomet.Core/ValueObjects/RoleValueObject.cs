@@ -18,7 +18,7 @@ public sealed class RoleValueObject
 
     private RoleValueObject(RoleType value)
     {
-        if (value is not (RoleType.User or RoleType.Admin))
+        if (!IsValid(value))
             throw new DomainException("Invalid role.");
 
         Value = value;
@@ -32,6 +32,14 @@ public sealed class RoleValueObject
         Value = validated;
     }
 
+    private static bool IsValid(RoleType value)
+    {
+        return value is (
+            RoleType.Admin or
+            RoleType.User
+        );
+    }
+
     private static bool TryValidate(
         string? value,
         out RoleType validated)
@@ -42,13 +50,13 @@ public sealed class RoleValueObject
             return false;
 
         if (!Enum.TryParse(
-                value.Trim(),
+                value: value.Trim(),
                 ignoreCase: true,
-                out RoleType roleType
+                result: out RoleType roleType
             ))
             return false;
 
-        if (roleType is not (RoleType.User or RoleType.Admin))
+        if (!IsValid(roleType))
             return false;
 
         validated = roleType;

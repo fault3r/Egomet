@@ -10,7 +10,6 @@ public sealed class StatusValueObject
 {
     public enum StatusType
     {
-        Unsupported = 0,
         Locked = 1,
         Pending = 2,
         Active = 3
@@ -20,10 +19,7 @@ public sealed class StatusValueObject
 
     private StatusValueObject(StatusType value)
     {
-        if (value is not (
-            StatusType.Locked or
-            StatusType.Pending or
-            StatusType.Active))
+        if (!IsValid(value))
             throw new DomainException("Invalid status.");
 
         Value = value;
@@ -37,26 +33,32 @@ public sealed class StatusValueObject
         Value = validated;
     }
 
+    private static bool IsValid(StatusType value)
+    {
+        return value is (
+           StatusType.Locked or
+           StatusType.Pending or
+           StatusType.Active
+        );
+    }
+
     private static bool TryValidate(
         string? value,
         out StatusType validated)
     {
-        validated = StatusType.Unsupported;
+        validated = default;
 
         if (string.IsNullOrWhiteSpace(value))
             return false;
 
         if (!Enum.TryParse(
-                value.Trim(),
+                value: value.Trim(),
                 ignoreCase: true,
-                out StatusType statusType
+                result: out StatusType statusType
             ))
             return false;
 
-        if (statusType is not (
-            StatusType.Locked or
-            StatusType.Pending or
-            StatusType.Active))
+        if (!IsValid(statusType))
             return false;
 
         validated = statusType;
