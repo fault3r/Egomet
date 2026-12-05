@@ -19,6 +19,8 @@ public sealed class CorrelationContext : ICorrelationContext
         _correlation.Value = correlationId.Trim();
     }
 
-    public void Clear()    
-        => _correlation.Value = null;
+    public void Reset()
+    {
+        _correlation.Value = null;
+    }
 }

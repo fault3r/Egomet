@@ -16,5 +16,7 @@ public interface IDatabaseContext
      ChangeTracker ChangeTracker { get; }
      DatabaseFacade Database { get; }
   
-     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
+     Task<int> SaveChangesAsync(
+          CancellationToken cancellationToken
+     );
 }

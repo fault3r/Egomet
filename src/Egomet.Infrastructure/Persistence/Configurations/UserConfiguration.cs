@@ -10,12 +10,15 @@ namespace Egomet.Infrastructure.Persistence.Configurations;
 public sealed class UserConfiguration
     : IEntityTypeConfiguration<UserAggregate>
 {
-    public void Configure(EntityTypeBuilder<UserAggregate> builder)
+    public void Configure(
+        EntityTypeBuilder<UserAggregate> builder)
     {
         builder.ToTable("Users");
 
         builder.HasKey(p => p.Id);
-        builder.HasIndex(p => p.Email).IsUnique();
+
+        builder.HasIndex(p => p.Email)
+            .IsUnique();
 
         builder.Property(p => p.Id)
             .HasColumnName("Id")

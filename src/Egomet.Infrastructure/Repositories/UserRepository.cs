@@ -12,41 +12,48 @@ public sealed class UserRepository(
     IDatabaseContext context
 ) : IUserRepository
 {
-    private readonly IDatabaseContext _context =
-        context ?? throw new ArgumentNullException(nameof(context));
+    private readonly IDatabaseContext _context = context
+        ?? throw new ArgumentNullException(nameof(context));
 
     public async Task CreateAsync(
         UserAggregate user,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        await _context.Users.AddAsync(user, cancellationToken);
+        await _context.Users
+            .AddAsync(user, cancellationToken);
     }
 
     public async Task<UserAggregate?> GetByIdAsync(
         IdentityValueObject identity,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(identity);
 
         return await _context.Users
-            .FirstOrDefaultAsync(x => x.Id == identity, cancellationToken);
+            .FirstOrDefaultAsync(
+                predicate: x => x.Id == identity,
+                cancellationToken
+            );
     }
 
     public async Task<UserAggregate?> GetByEmailAsync(
         EmailValueObject email,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(email);
 
         return await _context.Users
-            .FirstOrDefaultAsync(x => x.Email == email, cancellationToken);
+            .FirstOrDefaultAsync(
+                predicate: x => x.Email == email,
+                cancellationToken
+            );
     }
 
     public Task UpdateAsync(
         UserAggregate user,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(user);
 
@@ -57,7 +64,7 @@ public sealed class UserRepository(
 
     public async Task DeleteAsync(
         IdentityValueObject identity,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(identity);
 

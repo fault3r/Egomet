@@ -13,14 +13,14 @@ public static class RandomStringGenerator
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(length);
 
-        var result = new char[length];
+        var generated = new char[length];
 
         for (int i = 0; i < length; i++)
         {
             int index = RandomNumberGenerator.GetInt32(Characters.Length);
-            result[i] = Characters[index];
+            generated[i] = Characters[index];
         }
 
-        return new string(result);
+        return new string(generated);
     }
 }

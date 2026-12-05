@@ -9,11 +9,19 @@ namespace Egomet.Infrastructure.Messaging.Outbox;
 public sealed class EventMessageConfiguration
     : IEntityTypeConfiguration<EventMessage>
 {
-    public void Configure(EntityTypeBuilder<EventMessage> builder)
+    public void Configure(
+        EntityTypeBuilder<EventMessage> builder)
     {
         builder.ToTable("Events");
 
         builder.HasKey(p => p.Id);
+
+        builder.HasIndex(p => new
+        {
+            p.Published,
+            p.Timestamp
+        })
+        .HasDatabaseName("IX_Events_Published_Timestamp");
 
         builder.Property(p => p.Id)
             .HasColumnName("Id")
@@ -43,12 +51,5 @@ public sealed class EventMessageConfiguration
         builder.Property(p => p.CorrelationId)
             .HasColumnName("CorrelationId")
             .IsRequired();
-
-        builder.HasIndex(p => new
-        {
-            p.Published,
-            p.Timestamp
-        })
-        .HasDatabaseName("IX_Events_Published_Timestamp");
     }
 }

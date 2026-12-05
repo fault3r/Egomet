@@ -10,10 +10,14 @@ public sealed class PostgresDbContext(
     DbContextOptions<PostgresDbContext> options
 ) : DbContext(options), IDatabaseContext
 {
-    public DbSet<UserAggregate> Users => Set<UserAggregate>();
-    public DbSet<EventMessage> Events => Set<EventMessage>();
+    public DbSet<UserAggregate> Users
+        => Set<UserAggregate>();
 
-    protected override void OnModelCreating(ModelBuilder builder)
+    public DbSet<EventMessage> Events
+        => Set<EventMessage>();
+
+    protected override void OnModelCreating(
+        ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 

@@ -9,5 +9,5 @@ public interface ICorrelationContext
 
     void Set(string correlationId);
 
-    void Clear();
+    void Reset();
 }
