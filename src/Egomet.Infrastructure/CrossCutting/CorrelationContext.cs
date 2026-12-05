@@ -6,19 +6,19 @@ namespace Egomet.Infrastructure.CrossCutting;
 
 public sealed class CorrelationContext : ICorrelationContext
 {
-    private static readonly AsyncLocal<string?> _correlation = new();
+    private static readonly AsyncLocal<string?> _correlation
+        = new();
 
-    public string? CorrelationId => _correlation.Value;
+    public string? CorrelationId
+        => _correlation.Value;
 
-    public void Set(string correlationId)
+    public void Set(string correlationId)    
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(correlationId);
 
         _correlation.Value = correlationId.Trim();
     }
 
-    public void Clear()
-    {
-        _correlation.Value = null;
-    }
+    public void Clear()    
+        => _correlation.Value = null;
 }
