@@ -109,7 +109,7 @@ main { position: relative; z-index: 2; }
     border: 1px solid rgba(0,166,147,.4);
     background: rgba(0,166,147,.10);
     color: var(--green-light);
-    font-size: 30px;
+    font-size: 14px;
     box-shadow: 0 0 40px rgba(0,166,147,.15);
     animation: logoFloat 5s ease-in-out infinite;
     position: relative;
@@ -117,7 +117,7 @@ main { position: relative; z-index: 2; }
 }
 @keyframes logoFloat {
     0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(-12px) rotate(5deg); }
+    50% { transform: translateY(-12px) rotate(15deg); }
 }
 h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 600; letter-spacing: -2px; position: relative; z-index: 3; }
 .subtitle { color: #81928c; font-size: 14px; letter-spacing: .3px; position: relative; z-index: 3; }
@@ -177,9 +177,22 @@ a:hover { color: white; text-shadow: 0 0 15px var(--green); }
     background: var(--green); color: #02100d; border-color: var(--green-light);
     box-shadow: 0 0 35px rgba(0,166,147,.3);
 }
-
+@keyframes footerFloat {
+    0%, 100% {
+        transform: translate(0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    }
+    25% {
+        transform: translate(14px, -15px) rotateX(12deg) rotateY(-10deg) rotateZ(8deg);
+    }
+    50% {
+        transform: translate(0, -25px) rotateX(20deg) rotateY(10deg) rotateZ(15deg);
+    }
+    75% {
+        transform: translate(-14px, -15px) rotateX(10deg) rotateY(15deg) rotateZ(-8deg);
+    }
+} 
 .final-content { text-align: center; }
-.final-symbol { font-size: 45px; color: var(--green-light); margin-bottom: 25px; animation: logoFloat 5s ease-in-out infinite; }
+.final-symbol { font-size: 45px; color: var(--green-light); margin-bottom: 25px; animation: footerFloat 5s ease-in-out infinite; }
 .final-content h2 { font-size: 30px; margin-bottom: 15px; }
 .final-content p { color: #81928c; font-size: 13px; margin-bottom: 25px; }
 .footer { color: #64736f; font-size: 12px; }
@@ -377,7 +390,7 @@ a:hover { color: white; text-shadow: 0 0 15px var(--green); }
             </div>
         </div>
 
-        <div class="logo reveal">✦</div>
+        <div class="logo reveal">Egomet</div>
         <h1 class="reveal">Welcome back.</h1>
         <p class="subtitle reveal">The world is dark. Your journey isn't.</p>
     </section>
@@ -397,7 +410,7 @@ a:hover { color: white; text-shadow: 0 0 15px var(--green); }
     <section class="stage">
         <div class="input-content reveal">
             <div class="step">02 / PASSWORD</div>
-            <h2 class="step-title">Your secret.</h2>
+            <h2 class="step-title">Your secret!</h2>
             <p class="step-description">Some doors require a secret to open.</p>
             <div class="field">
                 <label for="password">PASSWORD</label>
@@ -409,19 +422,19 @@ a:hover { color: white; text-shadow: 0 0 15px var(--green); }
     <section class="stage">
         <div class="input-content reveal">
             <div class="step">03 / LOGIN</div>
-            <h2 class="step-title">Come closer!</h2>
+            <h2 class="step-title">Come closer.</h2>
             <p class="step-description">Everything is waiting for you.</p>
             <div class="options">
                 <label class="remember"><input type="checkbox"> Remember me</label>
                 <a href="#">Forgot password?</a>
             </div>
-            <button class="login-button" type="submit">Enter the darkness →</button>
+            <button class="login-button" type="submit">Enter →</button>
         </div>
     </section>
 
     <section class="stage">
         <div class="final-content reveal">
-            <div class="final-symbol">✧</div>
+            <div class="final-symbol">🧬</div>
             <h2>New here?</h2>
             <p>Every great journey has a beginning.</p>
             <div class="footer">Don't have an account? <a href="#">Create one</a></div>

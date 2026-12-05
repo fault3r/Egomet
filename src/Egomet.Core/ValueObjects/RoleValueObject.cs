@@ -10,7 +10,6 @@ public sealed class RoleValueObject
 {
     public enum RoleType
     {
-        Unsupported = 0,
         User = 1,
         Admin = 101
     }
@@ -37,7 +36,7 @@ public sealed class RoleValueObject
         string? value,
         out RoleType validated)
     {
-        validated = RoleType.Unsupported;
+        validated = default;
 
         if (string.IsNullOrWhiteSpace(value))
             return false;

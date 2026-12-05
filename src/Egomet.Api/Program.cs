@@ -20,7 +20,8 @@ builder.Services.AddInfrastructure(builder.Configuration);
 var app = builder.Build();
 
 app.MapGet("/", () =>
-    $"Service Name: {settings.Name}\nVersion: {settings.Version}");
+    $"Service Name: {settings.Name}\n" +
+    $"Version: {settings.Version}");
 
 app.Logger.LogInformation("service started.");
 

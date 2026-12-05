@@ -1,5 +1,7 @@
 ﻿
 using System;
+using Egomet.Core.Aggregates.UserAggregate;
+using Microsoft.VisualBasic;
 using Xunit;
 
 namespace Egomet.Tests;
@@ -10,6 +12,7 @@ public class JITTest
     public void JustInTimeTest()
     {
         Console.WriteLine("test started..");
+
 
         Assert.True(true);
     }
