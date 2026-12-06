@@ -21,10 +21,16 @@ public sealed class JwtTokenService
 
     private const int RefreshTokenLength = 50;
 
-    public JwtTokenService(JwtSettings jwtSettings)
+    public JwtTokenService(
+        JwtSettings jwtSettings,
+        TokenValidationParameters validationParameters)
     {
         settings = jwtSettings
             ?? throw new ArgumentNullException(nameof(jwtSettings));
+
+        _validationParameters = validationParameters
+            ?? throw new ArgumentNullException(nameof(validationParameters));
+
 
         if (string.IsNullOrWhiteSpace(settings.SigningKey))
             throw new InvalidOperationException(
@@ -60,27 +66,7 @@ public sealed class JwtTokenService
             MapInboundClaims = false
         };
 
-        _validationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = _signingKey,
-
-            ValidateIssuer = true,
-            ValidIssuer = settings.Issuer,
-
-            ValidateAudience = true,
-            ValidAudience = settings.Audience,
-
-            ValidateLifetime = true,
-            RequireExpirationTime = true,
-            RequireSignedTokens = true,
-
-            RoleClaimType = "role",
-
-            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-
-            ClockSkew = TimeSpan.FromSeconds(30)
-        };
+        _validationParameters = validationParameters;
     }
 
     public string GenerateAccessToken(
@@ -142,7 +128,7 @@ public sealed class JwtTokenService
                 string.IsNullOrWhiteSpace(
                     principal.FindFirst(JwtRegisteredClaimNames.Sid)?.Value) ||
                 string.IsNullOrWhiteSpace(
-                    principal.FindFirst("role")?.Value))
+                    principal.FindFirst(ClaimTypes.Role)?.Value))
                 return null;
 
             return principal;

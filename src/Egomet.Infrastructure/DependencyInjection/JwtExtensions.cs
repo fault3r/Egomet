@@ -13,67 +13,70 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Egomet.Infrastructure.DependencyInjection;
 
-public static IServiceCollection AddJwtAuthentication(
-    this IServiceCollection services,
-    IConfiguration configuration)
+public static class JwtExtensions
 {
-    ArgumentNullException.ThrowIfNull(services);
-    ArgumentNullException.ThrowIfNull(configuration);
-
-    var settings = configuration
-        .GetSection(nameof(JwtSettings))
-        .Get<JwtSettings>()
-        ?? throw new InfrastructureException(
-            $"Missing or invalid configuration section '{nameof(JwtSettings)}'.");
-
-    var signingKey = new SymmetricSecurityKey(
-        Encoding.UTF8.GetBytes(settings.SigningKey));
-
-    var validationParameters = new TokenValidationParameters
+    public static IServiceCollection AddJwtAuthentication(
+     this IServiceCollection services,
+     IConfiguration configuration)
     {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = signingKey,
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
 
-        ValidateIssuer = true,
-        ValidIssuer = settings.Issuer,
+        var settings = configuration
+            .GetSection(nameof(JwtSettings))
+            .Get<JwtSettings>()
+            ?? throw new InfrastructureException(
+                $"Missing or invalid configuration section '{nameof(JwtSettings)}'.");
 
-        ValidateAudience = true,
-        ValidAudience = settings.Audience,
+        var signingKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(settings.SigningKey));
 
-        ValidateLifetime = true,
-        RequireExpirationTime = true,
-        RequireSignedTokens = true,
-
-        RoleClaimType = ClaimTypes.Role,
-
-        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
-
-        ClockSkew = TimeSpan.FromSeconds(30)
-    };
-
-    var tokenService = new JwtTokenService(
-        settings,
-        validationParameters);
-
-    services
-        .AddAuthentication(options =>
+        var validationParameters = new TokenValidationParameters
         {
-            options.DefaultAuthenticateScheme =
-                JwtBearerDefaults.AuthenticationScheme;
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = signingKey,
 
-            options.DefaultChallengeScheme =
-                JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options =>
-        {
-            options.SaveToken = false;
-            options.RequireHttpsMetadata = true;
-            options.MapInboundClaims = false;
+            ValidateIssuer = true,
+            ValidIssuer = settings.Issuer,
 
-            options.TokenValidationParameters = validationParameters;
-        });
+            ValidateAudience = true,
+            ValidAudience = settings.Audience,
 
-    services.AddSingleton<ITokenService>(tokenService);
+            ValidateLifetime = true,
+            RequireExpirationTime = true,
+            RequireSignedTokens = true,
 
-    return services;
+            RoleClaimType = ClaimTypes.Role,
+
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+
+        var tokenService = new JwtTokenService(
+            settings,
+            validationParameters);
+
+        services
+            .AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme =
+                    JwtBearerDefaults.AuthenticationScheme;
+
+                options.DefaultChallengeScheme =
+                    JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.SaveToken = false;
+                options.RequireHttpsMetadata = true;
+                options.MapInboundClaims = false;
+
+                options.TokenValidationParameters = validationParameters;
+            });
+
+        services.AddSingleton<ITokenService>(tokenService);
+
+        return services;
+    }
 }
