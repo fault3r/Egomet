@@ -4,7 +4,8 @@ using Egomet.Application.Interfaces;
 
 namespace Egomet.Infrastructure.CrossCutting;
 
-public sealed class CorrelationContext : ICorrelationContext
+public sealed class CorrelationContext
+    : ICorrelationContext
 {
     private static readonly AsyncLocal<string?> _correlation
         = new();
@@ -12,7 +13,7 @@ public sealed class CorrelationContext : ICorrelationContext
     public string? CorrelationId
         => _correlation.Value;
 
-    public void Set(string correlationId)    
+    public void Set(string correlationId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(correlationId);
 

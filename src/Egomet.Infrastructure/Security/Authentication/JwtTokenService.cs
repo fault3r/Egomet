@@ -1,55 +1,57 @@
-//should update
 
 using System;
-using System.Globalization;
+using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using Egomet.Core.Security.Authentication;
 using Egomet.Infrastructure.Common;
 using Egomet.Infrastructure.Settings;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using BCrypt.Net;
 
 namespace Egomet.Infrastructure.Security.Authentication;
 
-public sealed class JwtTokenService : ITokenService
+public sealed class JwtTokenService
+    : ITokenService
 {
-    private readonly JwtSettings _settings;
+    private readonly JwtSettings settings;
     private readonly SymmetricSecurityKey _signingKey;
     private readonly JwtSecurityTokenHandler _tokenHandler;
     private readonly TokenValidationParameters _validationParameters;
 
     private const int RefreshTokenLength = 50;
 
-    public JwtTokenService(IOptions<JwtSettings> options)
+    public JwtTokenService(JwtSettings jwtSettings)
     {
-        ArgumentNullException.ThrowIfNull(options);
+        settings = jwtSettings
+            ?? throw new ArgumentNullException(nameof(jwtSettings));
 
-        _settings = options.Value
-            ?? throw new InvalidOperationException(
-                "JWT settings are not configured.");
-
-        if (string.IsNullOrWhiteSpace(_settings.Issuer))
+        if (string.IsNullOrWhiteSpace(settings.SigningKey))
             throw new InvalidOperationException(
-                "JWT issuer is missing.");
+                "JWT signing key is not configured."
+            );
 
-        if (string.IsNullOrWhiteSpace(_settings.Audience))
+        if (Encoding.UTF8.GetByteCount(settings.SigningKey) < 32)
             throw new InvalidOperationException(
-                "JWT audience is missing.");
+                "JWT signing key must be at least 32 bytes."
+            );
 
-        if (string.IsNullOrWhiteSpace(_settings.SigningKey))
+        if (string.IsNullOrWhiteSpace(settings.Issuer))
             throw new InvalidOperationException(
-                "JWT signing key is missing.");
+                "JWT issuer is not configured."
+            );
 
-        var keyBytes = Encoding.UTF8.GetBytes(_settings.SigningKey);
-        if (keyBytes.Length < 32)
+        if (string.IsNullOrWhiteSpace(settings.Audience))
             throw new InvalidOperationException(
-                "JWT signing key must be at least 32 bytes for HS256.");
+                "JWT audience is not configured."
+            );
 
-        if (_settings.AccessTokenExpirationMinutes <= 0)
+        if (settings.TokenExpirationMinutes <= 0)
             throw new InvalidOperationException(
-                "JWT expiration must be greater than zero.");
+                "JWT token expiration must be greater than zero."
+            );
+
+        var keyBytes = Encoding.UTF8.GetBytes(settings.SigningKey);
 
         _signingKey = new SymmetricSecurityKey(keyBytes);
 
@@ -64,22 +66,23 @@ public sealed class JwtTokenService : ITokenService
             IssuerSigningKey = _signingKey,
 
             ValidateIssuer = true,
-            ValidIssuer = _settings.Issuer,
+            ValidIssuer = settings.Issuer,
 
             ValidateAudience = true,
-            ValidAudience = _settings.Audience,
+            ValidAudience = settings.Audience,
 
             ValidateLifetime = true,
             RequireExpirationTime = true,
             RequireSignedTokens = true,
 
-            RoleClaimType = ClaimTypes.Role,
+            RoleClaimType = "role",
 
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
 
             ClockSkew = TimeSpan.FromSeconds(30)
         };
     }
+
     public string GenerateAccessToken(
         string sessionId,
         string userId,
@@ -89,33 +92,24 @@ public sealed class JwtTokenService : ITokenService
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentException.ThrowIfNullOrWhiteSpace(role);
 
-        var now = DateTime.UtcNow;
-        var expires = now.AddMinutes(
-            _settings.AccessTokenExpirationMinutes);
-
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, userId),
             new(JwtRegisteredClaimNames.Sid, sessionId),
-            new(ClaimTypes.Role, role),
-
-            new(
-                JwtRegisteredClaimNames.Jti,
-                Guid.NewGuid().ToString()),
-            new(
-                JwtRegisteredClaimNames.Iat,
-                new DateTimeOffset(now).ToUnixTimeSeconds()
-                    .ToString(CultureInfo.InvariantCulture),
-                ClaimValueTypes.Integer64)
+            new(ClaimTypes.Role, role)
         };
 
+        var now = DateTime.UtcNow;
+
+        var expires = now.AddMinutes(settings.TokenExpirationMinutes);
+
         var credentials = new SigningCredentials(
-            _signingKey,
-            SecurityAlgorithms.HmacSha256);
+            key: _signingKey,
+            algorithm: SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
-            issuer: _settings.Issuer,
-            audience: _settings.Audience,
+            issuer: settings.Issuer,
+            audience: settings.Audience,
             claims: claims,
             notBefore: now,
             expires: expires,
@@ -136,25 +130,24 @@ public sealed class JwtTokenService : ITokenService
             var principal = _tokenHandler.ValidateToken(
                 token,
                 _validationParameters,
-                out var validatedToken);
+                out var validatedToken
+            );
 
             if (validatedToken is not JwtSecurityToken jwtToken ||
                 jwtToken.Header.Alg != SecurityAlgorithms.HmacSha256)
-            {
                 return null;
-            }
+
+            if (string.IsNullOrWhiteSpace(
+                    principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value) ||
+                string.IsNullOrWhiteSpace(
+                    principal.FindFirst(JwtRegisteredClaimNames.Sid)?.Value) ||
+                string.IsNullOrWhiteSpace(
+                    principal.FindFirst("role")?.Value))
+                return null;
 
             return principal;
         }
-        catch (SecurityTokenException)
-        {
-            return null;
-        }
-        catch (ArgumentException)
-        {
-            return null;
-        }
-        catch (FormatException)
+        catch (Exception)
         {
             return null;
         }
@@ -162,8 +155,8 @@ public sealed class JwtTokenService : ITokenService
 
     public string GenerateRefreshToken()
     {
-        return RandomStringGenerator.Generate(
-            length: RefreshTokenLength);
+        return RandomStringGenerator
+            .Generate(length: RefreshTokenLength);
     }
 
     public string ComputeRefreshTokenHash(string raw)
@@ -182,7 +175,7 @@ public sealed class JwtTokenService : ITokenService
         {
             return BCrypt.Net.BCrypt.Verify(raw, hash);
         }
-        catch (BCrypt.Net.SaltParseException)
+        catch (SaltParseException)
         {
             return false;
         }
