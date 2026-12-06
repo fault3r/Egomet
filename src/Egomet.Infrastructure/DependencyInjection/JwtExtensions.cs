@@ -1,5 +1,6 @@
 
 using System;
+using System.Security.Claims;
 using System.Text;
 using Egomet.Core.Security.Authentication;
 using Egomet.Infrastructure.Exceptions;
@@ -12,50 +13,67 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Egomet.Infrastructure.DependencyInjection;
 
-public static class JwtExtensions
+public static IServiceCollection AddJwtAuthentication(
+    this IServiceCollection services,
+    IConfiguration configuration)
 {
-    public static IServiceCollection AddJwtAuthentication(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    ArgumentNullException.ThrowIfNull(services);
+    ArgumentNullException.ThrowIfNull(configuration);
+
+    var settings = configuration
+        .GetSection(nameof(JwtSettings))
+        .Get<JwtSettings>()
+        ?? throw new InfrastructureException(
+            $"Missing or invalid configuration section '{nameof(JwtSettings)}'.");
+
+    var signingKey = new SymmetricSecurityKey(
+        Encoding.UTF8.GetBytes(settings.SigningKey));
+
+    var validationParameters = new TokenValidationParameters
     {
-        var settings = configuration
-            .GetSection(nameof(JwtSettings))
-            .Get<JwtSettings>()
-            ?? throw new InfrastructureException(
-                $"Missing or invalid configuration section '{nameof(JwtSettings)}'."
-            );
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = signingKey,
 
-        var tokenValidator = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateIssuerSigningKey = true,
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero,
-            ValidIssuer = settings.Issuer,
-            ValidAudience = settings.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(settings.SigningKey)
-            ),
-        };
+        ValidateIssuer = true,
+        ValidIssuer = settings.Issuer,
 
-        services.AddAuthentication(config =>
+        ValidateAudience = true,
+        ValidAudience = settings.Audience,
+
+        ValidateLifetime = true,
+        RequireExpirationTime = true,
+        RequireSignedTokens = true,
+
+        RoleClaimType = ClaimTypes.Role,
+
+        ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+
+        ClockSkew = TimeSpan.FromSeconds(30)
+    };
+
+    var tokenService = new JwtTokenService(
+        settings,
+        validationParameters);
+
+    services
+        .AddAuthentication(options =>
         {
-            config.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultAuthenticateScheme =
+                JwtBearerDefaults.AuthenticationScheme;
+
+            options.DefaultChallengeScheme =
+                JwtBearerDefaults.AuthenticationScheme;
         })
-            .AddJwtBearer(config =>
-            {
-                config.TokenValidationParameters = validator;
-                config.SaveToken = true;
-                config.RequireHttpsMetadata = false;
-            });
-            
-        services.AddSingleton<ITokenService>(_ =>
-            new JwtTokenService(settings));
+        .AddJwtBearer(options =>
+        {
+            options.SaveToken = false;
+            options.RequireHttpsMetadata = true;
+            options.MapInboundClaims = false;
 
-        return services;
-    }
+            options.TokenValidationParameters = validationParameters;
+        });
 
-        
-    }
+    services.AddSingleton<ITokenService>(tokenService);
+
+    return services;
 }
