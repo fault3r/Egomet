@@ -31,7 +31,6 @@ public sealed class JwtTokenService
         _validationParameters = validationParameters
             ?? throw new ArgumentNullException(nameof(validationParameters));
 
-
         if (string.IsNullOrWhiteSpace(settings.SigningKey))
             throw new InvalidOperationException(
                 "JWT signing key is not configured."
@@ -57,9 +56,8 @@ public sealed class JwtTokenService
                 "JWT token expiration must be greater than zero."
             );
 
-        var keyBytes = Encoding.UTF8.GetBytes(settings.SigningKey);
-
-        _signingKey = new SymmetricSecurityKey(keyBytes);
+        _signingKey = (SymmetricSecurityKey)
+            _validationParameters.IssuerSigningKey;
 
         _tokenHandler = new JwtSecurityTokenHandler
         {

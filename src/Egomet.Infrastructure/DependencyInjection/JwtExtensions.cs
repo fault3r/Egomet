@@ -16,8 +16,8 @@ namespace Egomet.Infrastructure.DependencyInjection;
 public static class JwtExtensions
 {
     public static IServiceCollection AddJwtAuthentication(
-     this IServiceCollection services,
-     IConfiguration configuration)
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
