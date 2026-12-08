@@ -71,10 +71,10 @@ public static class JwtExtensions
             });
 
         services.AddSingleton<ITokenService>(
-                _ => new JwtTokenService(
-                    settings,
-                    validationParameters.Clone()
-                ));
+            _ => new JwtTokenService(
+                settings,
+                validationParameters.Clone()
+            ));
 
         return services;
     }

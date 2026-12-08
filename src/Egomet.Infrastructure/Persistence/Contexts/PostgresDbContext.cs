@@ -2,6 +2,7 @@
 using System;
 using Egomet.Core.Aggregates.UserAggregate;
 using Egomet.Core.Messaging.Outbox;
+using Egomet.Core.Security.Authentication;
 using Microsoft.EntityFrameworkCore;
 
 namespace Egomet.Infrastructure.Persistence.Contexts;
@@ -15,6 +16,9 @@ public sealed class PostgresDbContext(
 
     public DbSet<EventMessage> Events
         => Set<EventMessage>();
+
+    public DbSet<SessionData> Sessions
+        => Set<SessionData>();
 
     protected override void OnModelCreating(
         ModelBuilder builder)
