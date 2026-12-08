@@ -15,9 +15,9 @@ public sealed class JwtTokenService
     : ITokenService
 {
     private readonly JwtSettings settings;
-    private readonly SymmetricSecurityKey _signingKey;
-    private readonly JwtSecurityTokenHandler _tokenHandler;
-    private readonly TokenValidationParameters _validationParameters;
+    private readonly SymmetricSecurityKey signingKey;
+    private readonly JwtSecurityTokenHandler jwt;
+    private readonly TokenValidationParameters validationParameters;
 
     private const int RefreshTokenLength = 50;
 
@@ -28,7 +28,7 @@ public sealed class JwtTokenService
         settings = jwtSettings
             ?? throw new ArgumentNullException(nameof(jwtSettings));
 
-        _validationParameters = validationParameters
+        validationParameters = validationParameters
             ?? throw new ArgumentNullException(nameof(validationParameters));
 
         if (string.IsNullOrWhiteSpace(settings.SigningKey))
@@ -56,15 +56,15 @@ public sealed class JwtTokenService
                 "JWT token expiration must be greater than zero."
             );
 
-        _signingKey = (SymmetricSecurityKey)
-            _validationParameters.IssuerSigningKey;
+        signingKey = (SymmetricSecurityKey)
+            validationParameters.IssuerSigningKey;
 
-        _tokenHandler = new JwtSecurityTokenHandler
-        {
+        this.validationParameters = validationParameters;
+     
+        jwt = new JwtSecurityTokenHandler
+        {            
             MapInboundClaims = false
         };
-
-        _validationParameters = validationParameters;
     }
 
     public string GenerateAccessToken(
@@ -88,7 +88,7 @@ public sealed class JwtTokenService
         var expires = now.AddMinutes(settings.TokenExpirationMinutes);
 
         var credentials = new SigningCredentials(
-            key: _signingKey,
+            key: signingKey,
             algorithm: SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
@@ -99,7 +99,7 @@ public sealed class JwtTokenService
             expires: expires,
             signingCredentials: credentials);
 
-        return _tokenHandler.WriteToken(token);
+        return jwt.WriteToken(token);
     }
 
     public ClaimsPrincipal? ReadAccessTokenClaims(string token)
@@ -111,9 +111,9 @@ public sealed class JwtTokenService
 
         try
         {
-            var principal = _tokenHandler.ValidateToken(
+            var principal = jwt.ValidateToken(
                 token,
-                _validationParameters,
+                validationParameters,
                 out var validatedToken
             );
 

@@ -53,10 +53,6 @@ public static class JwtExtensions
             ClockSkew = TimeSpan.FromSeconds(30)
         };
 
-        var tokenService = new JwtTokenService(
-            settings,
-            validationParameters);
-
         services
             .AddAuthentication(options =>
             {
@@ -68,14 +64,17 @@ public static class JwtExtensions
             })
             .AddJwtBearer(options =>
             {
-                options.SaveToken = false;
-                options.RequireHttpsMetadata = true;
-                options.MapInboundClaims = false;
-
                 options.TokenValidationParameters = validationParameters;
+                options.SaveToken = true;
+                options.RequireHttpsMetadata = false;
+                options.MapInboundClaims = false;
             });
 
-        services.AddSingleton<ITokenService>(tokenService);
+        services.AddSingleton<ITokenService>(
+                _ => new JwtTokenService(
+                    settings,
+                    validationParameters.Clone()
+                ));
 
         return services;
     }
