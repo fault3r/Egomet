@@ -18,10 +18,7 @@ public static class JwtExtensions
     public static IServiceCollection AddJwtAuthentication(
         this IServiceCollection services,
         IConfiguration configuration)
-    {
-        ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(configuration);
-
+    {        
         var settings = configuration
             .GetSection(nameof(JwtSettings))
             .Get<JwtSettings>()

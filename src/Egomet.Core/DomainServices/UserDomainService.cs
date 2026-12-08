@@ -9,22 +9,13 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.DomainServices;
 
-public sealed class UserDomainService
-    : IUserDomainService
+public sealed class UserDomainService(
+    IUserRepository userRepository,
+    IPasswordHasher passwordHasher)
+        : IUserDomainService
 {
-    private readonly IUserRepository _userRepository;
-    private readonly IPasswordHasher _passwordHasher;
-
-    public UserDomainService(
-        IUserRepository userRepository,
-        IPasswordHasher passwordHasher)
-    {
-        ArgumentNullException.ThrowIfNull(userRepository);
-        ArgumentNullException.ThrowIfNull(passwordHasher);
-
-        _userRepository = userRepository;
-        _passwordHasher = passwordHasher;
-    }
+    private readonly IUserRepository _userRepository = userRepository;
+    private readonly IPasswordHasher _passwordHasher = passwordHasher;
 
     public async Task<Result> VerifyAvailabilityAsync(
         EmailValueObject email,

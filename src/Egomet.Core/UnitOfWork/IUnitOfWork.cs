@@ -11,7 +11,6 @@ public interface IUnitOfWork
         CancellationToken cancellationToken
     );
     
-    IEventOutbox EventOutbox { get; }
-
     IUserRepository UserRepository { get; }
+    IEventOutbox EventOutbox { get; }
 }

@@ -12,8 +12,7 @@ public sealed class PostgresEventOutbox(
     IDatabaseContext dbContext
 ) : IEventOutbox
 {
-    private readonly IDatabaseContext _context = dbContext
-        ?? throw new ArgumentNullException(nameof(dbContext));
+    private readonly IDatabaseContext _context = dbContext;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

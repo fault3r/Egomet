@@ -1,6 +1,5 @@
 
 using System;
-using System.Data;
 using Egomet.Core.Security.Authentication;
 using Egomet.Infrastructure.Persistence.Contexts;
 using Egomet.Infrastructure.Settings;
@@ -8,16 +7,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Egomet.Infrastructure.Security.Authentication;
 
-public sealed class PostgresSessionService(
-    IDatabaseContext dbContext,
-    SessionSettings settings
-) : ISessionService
+public sealed class PostgresSessionService
+    : ISessionService
 {
-    private readonly IDatabaseContext _dbContext = dbContext
-        ?? throw new ArgumentNullException(nameof(dbContext));
+    private readonly IDatabaseContext _dbContext;
 
-    private readonly SessionSettings _settings = settings
-        ?? throw new ArgumentNullException(nameof(settings));
+    private readonly SessionSettings settings;
+
+    public PostgresSessionService(
+        IDatabaseContext dbContext,
+        SessionSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        _dbContext = dbContext;
+        this.settings = settings;
+
+        if (settings.MaxSessionsPerUser <= 0)
+            throw new InvalidOperationException(
+                "MaxSessionsPerUser must be greater than zero.");
+    }
 
     public async Task CreateAsync(
         SessionData session,
@@ -26,44 +35,36 @@ public sealed class PostgresSessionService(
         ArgumentNullException.ThrowIfNull(session);
 
         if (session.RefreshTokenExpiresAt <= DateTimeOffset.UtcNow)
-            throw new ArgumentException("Session has already expired.", nameof(session));
+            throw new ArgumentException(
+                "Session has already expired.", nameof(session));
 
-        await using var transaction =
-            await _dbContext.Database.BeginTransactionAsync(
-                IsolationLevel.Serializable,
-                cancellationToken
-            );
+        var now = DateTimeOffset.UtcNow;
 
-        // Remove expired sessions belonging to this user.
-        await _dbContext.Sessions
+        // Find expired sessions.
+        var expiredSessions = await _dbContext.Sessions
             .Where(x => x.UserId == session.UserId &&
-                x.RefreshTokenExpiresAt <= DateTimeOffset.UtcNow)
-            .ExecuteDeleteAsync(cancellationToken);
+                        x.RefreshTokenExpiresAt <= now)
+            .ToListAsync(cancellationToken);
 
+        _dbContext.Sessions.RemoveRange(expiredSessions);
+
+        // Get active sessions.
         var activeSessions = await _dbContext.Sessions
             .Where(x => x.UserId == session.UserId &&
-                x.RefreshTokenExpiresAt > DateTimeOffset.UtcNow)
+                        x.RefreshTokenExpiresAt > now)
             .OrderBy(x => x.LastAccessedAt)
             .ToListAsync(cancellationToken);
 
-        if (_settings.MaxSessionsPerUser <= 0)
-            throw new InvalidOperationException(
-                "MaxSessionsPerUser must be greater than zero.");
-
-        // Remove oldest sessions until there is room for the new one.
-        while (activeSessions.Count >= _settings.MaxSessionsPerUser)
+        // Enforce session limit.
+        while (activeSessions.Count >= settings.MaxSessionsPerUser)
         {
-            var oldestSession = activeSessions[0];
-
-            _dbContext.Sessions.Remove(oldestSession);
+            _dbContext.Sessions.Remove(activeSessions[0]);
             activeSessions.RemoveAt(0);
         }
 
         await _dbContext.Sessions.AddAsync(session, cancellationToken);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
-
-        await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task<bool> ExistsAsync(
@@ -104,19 +105,12 @@ public sealed class PostgresSessionService(
                 cancellationToken);
 
         if (existingSession is null)
-        {
-            await _dbContext.Sessions.AddAsync(
-                session,
-                cancellationToken);
-        }
-        else
-        {
-            existingSession.RefreshTokenHash = session.RefreshTokenHash;
-            existingSession.RefreshTokenExpiresAt =
-                session.RefreshTokenExpiresAt;
+            return;
 
-            existingSession.LastAccessedAt = session.LastAccessedAt;
-        }
+        existingSession.RefreshTokenHash = session.RefreshTokenHash;
+        existingSession.RefreshTokenExpiresAt =
+            session.RefreshTokenExpiresAt;
+        existingSession.LastAccessedAt = session.LastAccessedAt;
 
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
@@ -127,9 +121,17 @@ public sealed class PostgresSessionService(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sessionId);
 
-        await _dbContext.Sessions
-            .Where(x => x.SessionId == sessionId)
-            .ExecuteDeleteAsync(cancellationToken);
+        var session = await _dbContext.Sessions
+            .FirstOrDefaultAsync(
+                x => x.SessionId == sessionId,
+                cancellationToken);
+
+        if (session is null)
+            return;
+
+        _dbContext.Sessions.Remove(session);
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task InvalidateAllAsync(
@@ -138,8 +140,15 @@ public sealed class PostgresSessionService(
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
 
-        await _dbContext.Sessions
+        var sessions = await _dbContext.Sessions
             .Where(x => x.UserId == userId)
-            .ExecuteDeleteAsync(cancellationToken);
+            .ToListAsync(cancellationToken);
+
+        if (sessions.Count == 0)
+            return;
+
+        _dbContext.Sessions.RemoveRange(sessions);
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

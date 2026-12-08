@@ -7,27 +7,20 @@ using Egomet.Infrastructure.Persistence.Contexts;
 
 namespace Egomet.Infrastructure.UnitOfWork;
 
-public sealed class EfUnitOfWork
+public sealed class EfUnitOfWork(
+    IDatabaseContext dbContext,
+    IUserRepository userRepository,
+    IEventOutbox outbox)
     : IUnitOfWork
 {
-    private readonly IDatabaseContext _context;
+    private readonly IDatabaseContext _context
+        = dbContext;
+
+    public IUserRepository UserRepository { get; }
+        = userRepository;
 
     public IEventOutbox EventOutbox { get; }
-    public IUserRepository UserRepository { get; }
-
-    public EfUnitOfWork(
-        IDatabaseContext dbContext,
-        IEventOutbox outbox,
-        IUserRepository userRepository)
-    {
-        ArgumentNullException.ThrowIfNull(dbContext);
-        ArgumentNullException.ThrowIfNull(outbox);
-        ArgumentNullException.ThrowIfNull(userRepository);
-
-        _context = dbContext;
-        EventOutbox = outbox;
-        UserRepository = userRepository;
-    }
+        = outbox;
 
     public async Task<int> CommitAsync(
         CancellationToken cancellationToken = default)

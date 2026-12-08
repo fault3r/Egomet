@@ -12,8 +12,7 @@ public sealed class UserRepository(
     IDatabaseContext context
 ) : IUserRepository
 {
-    private readonly IDatabaseContext _context = context
-        ?? throw new ArgumentNullException(nameof(context));
+    private readonly IDatabaseContext _context = context;
 
     public async Task CreateAsync(
         UserAggregate user,
