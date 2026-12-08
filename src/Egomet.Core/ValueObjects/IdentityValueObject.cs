@@ -12,7 +12,7 @@ public sealed class IdentityValueObject
 
     private IdentityValueObject(Guid value)
     {
-        if (value == Guid.Empty)
+        if (!IsValid(value))
             throw new DomainException("Invalid identity.");
 
         Value = value;
@@ -26,6 +26,15 @@ public sealed class IdentityValueObject
         Value = validated;
     }
 
+    private static bool IsValid(Guid value)
+    {
+        if (value == Guid.Empty)
+            return false;
+
+        return true;
+    }
+
+
     private static bool TryValidate(
         string? value,
         out Guid validated)
@@ -38,7 +47,7 @@ public sealed class IdentityValueObject
         if (!Guid.TryParse(value.Trim(), out var guid))
             return false;
 
-        if (guid == Guid.Empty)
+        if (!IsValid(guid))
             return false;
 
         validated = guid;
