@@ -12,7 +12,7 @@ namespace Egomet.Core.DomainServices;
 public sealed class UserDomainService(
     IUserRepository userRepository,
     IPasswordHasher passwordHasher)
-        : IUserDomainService
+    : IUserDomainService
 {
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IPasswordHasher _passwordHasher = passwordHasher;
