@@ -27,12 +27,12 @@ public static class PostgresExtensions
         {
             options.UseNpgsql(
                 connectionString,
-                postgres =>
+                config =>
                 {
-                    postgres.MigrationsAssembly(
+                    config.MigrationsAssembly(
                         typeof(PostgresDbContext).Assembly.FullName);
 
-                    postgres.EnableRetryOnFailure(
+                    config.EnableRetryOnFailure(
                         maxRetryCount: 3,
                         maxRetryDelay: TimeSpan.FromSeconds(5),
                         errorCodesToAdd: null);

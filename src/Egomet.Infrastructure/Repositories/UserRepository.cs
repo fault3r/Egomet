@@ -20,8 +20,10 @@ public sealed class UserRepository(
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        await _context.Users
-            .AddAsync(user, cancellationToken);
+        await _context.Users.AddAsync(
+            user,
+            cancellationToken
+        );
     }
 
     public async Task<UserAggregate?> GetByIdAsync(
@@ -30,11 +32,10 @@ public sealed class UserRepository(
     {
         ArgumentNullException.ThrowIfNull(identity);
 
-        return await _context.Users
-            .FirstOrDefaultAsync(
-                predicate: x => x.Id == identity,
-                cancellationToken
-            );
+        return await _context.Users.FirstOrDefaultAsync(
+            x => x.Id == identity,
+            cancellationToken
+        );
     }
 
     public async Task<UserAggregate?> GetByEmailAsync(
@@ -43,11 +44,10 @@ public sealed class UserRepository(
     {
         ArgumentNullException.ThrowIfNull(email);
 
-        return await _context.Users
-            .FirstOrDefaultAsync(
-                predicate: x => x.Email == email,
-                cancellationToken
-            );
+        return await _context.Users.FirstOrDefaultAsync(
+            x => x.Email == email,
+            cancellationToken
+        );
     }
 
     public Task UpdateAsync(
@@ -67,7 +67,10 @@ public sealed class UserRepository(
     {
         ArgumentNullException.ThrowIfNull(identity);
 
-        var user = await GetByIdAsync(identity, cancellationToken);
+        var user = await GetByIdAsync(
+            identity,
+            cancellationToken
+        );
 
         if (user is not null)
             _context.Users.Remove(user);

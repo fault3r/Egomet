@@ -17,7 +17,9 @@ public sealed class CorrelationContext
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(correlationId);
 
-        correlation.Value = correlationId.Trim();
+        correlationId = correlationId.Trim();
+        
+        correlation.Value = correlationId;
     }
 
     public void Reset()

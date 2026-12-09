@@ -25,7 +25,7 @@ public sealed class EfUnitOfWork(
     public async Task<int> CommitAsync(
         CancellationToken cancellationToken = default)
     {
-        return await _context
-            .SaveChangesAsync(cancellationToken);
+        return await _context.SaveChangesAsync(
+            cancellationToken);
     }
 }
