@@ -14,9 +14,9 @@ namespace Egomet.Infrastructure.Security.Authentication;
 public sealed class JwtTokenService
     : ITokenService
 {
+    private readonly JwtSecurityTokenHandler jwt;
     private readonly JwtSettings settings;
     private readonly SymmetricSecurityKey signingKey;
-    private readonly JwtSecurityTokenHandler jwt;
     private readonly TokenValidationParameters validationParameters;
 
     private const int RefreshTokenLength = 50;
@@ -58,8 +58,6 @@ public sealed class JwtTokenService
 
         signingKey = (SymmetricSecurityKey)
             validationParameters.IssuerSigningKey;
-
-        this.validationParameters = validationParameters;
      
         jwt = new JwtSecurityTokenHandler
         {            
