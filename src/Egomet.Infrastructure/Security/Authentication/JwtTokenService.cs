@@ -25,11 +25,11 @@ public sealed class JwtTokenService
         JwtSettings jwtSettings,
         TokenValidationParameters validationParameters)
     {
-        settings = jwtSettings
-            ?? throw new ArgumentNullException(nameof(jwtSettings));
+        ArgumentNullException.ThrowIfNull(jwtSettings);
+        ArgumentNullException.ThrowIfNull(validationParameters);
 
-        validationParameters = validationParameters
-            ?? throw new ArgumentNullException(nameof(validationParameters));
+        settings = jwtSettings;
+        this.validationParameters = validationParameters;
 
         if (string.IsNullOrWhiteSpace(settings.SigningKey))
             throw new InvalidOperationException(
