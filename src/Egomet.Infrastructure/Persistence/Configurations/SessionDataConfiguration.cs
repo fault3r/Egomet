@@ -4,7 +4,7 @@ using Egomet.Core.Security.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Egomet.Infrastructure.Security.Authentication;
+namespace Egomet.Infrastructure.Persistence.Configurations;
 
 public sealed class SessionDataConfiguration
     : IEntityTypeConfiguration<SessionData>
