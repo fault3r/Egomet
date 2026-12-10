@@ -10,7 +10,7 @@ namespace Egomet.Infrastructure.UnitOfWork;
 public sealed class EfUnitOfWork(
     IDatabaseContext dbContext,
     IUserRepository userRepository,
-    IEventOutbox outbox)
+    IEventOutbox eventOutbox)
     : IUnitOfWork
 {
     private readonly IDatabaseContext _context
@@ -20,7 +20,7 @@ public sealed class EfUnitOfWork(
         = userRepository;
 
     public IEventOutbox EventOutbox { get; }
-        = outbox;
+        = eventOutbox;
 
     public async Task<int> CommitAsync(
         CancellationToken cancellationToken = default)

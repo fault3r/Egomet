@@ -16,12 +16,12 @@ public sealed class PostgresSessionService
 
     public PostgresSessionService(
         IDatabaseContext dbContext,
-        SessionSettings settings)
+        SessionSettings sessionSettings)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
         _dbContext = dbContext;
-        this.settings = settings;
+        settings = sessionSettings;
 
         if (settings.MaxSessionsPerUser <= 0)
             throw new InvalidOperationException(

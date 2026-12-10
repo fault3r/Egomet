@@ -13,7 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Egomet.Infrastructure.DependencyInjection;
 
-public static class JwtExtensions
+public static class JwtTokenExtensions
 {
     public static IServiceCollection AddJwtAuthentication(
         this IServiceCollection services,
@@ -43,29 +43,27 @@ public static class JwtExtensions
             RequireExpirationTime = true,
             RequireSignedTokens = true,
 
-            RoleClaimType = ClaimTypes.Role,
-
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ClockSkew = TimeSpan.FromSeconds(30),
 
-            ClockSkew = TimeSpan.FromSeconds(30)
+            RoleClaimType = ClaimTypes.Role,
         };
 
-        services
-            .AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
+        services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme =
+                JwtBearerDefaults.AuthenticationScheme;
 
-                options.DefaultChallengeScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
-                options.TokenValidationParameters = validationParameters;
-                options.SaveToken = true;
-                options.RequireHttpsMetadata = false;
-                options.MapInboundClaims = false;
-            });
+            options.DefaultChallengeScheme =
+                JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = validationParameters;
+            options.SaveToken = true;
+            options.RequireHttpsMetadata = false;
+            options.MapInboundClaims = false;
+        });
 
         services.AddSingleton<ITokenService>(
             _ => new JwtTokenService(

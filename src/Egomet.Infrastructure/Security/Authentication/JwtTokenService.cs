@@ -15,52 +15,48 @@ public sealed class JwtTokenService
     : ITokenService
 {
     private readonly JwtSecurityTokenHandler jwt;
-    private readonly JwtSettings settings;
     private readonly SymmetricSecurityKey signingKey;
+
     private readonly TokenValidationParameters validationParameters;
+    private readonly JwtSettings settings;
 
     private const int RefreshTokenLength = 50;
 
     public JwtTokenService(
         JwtSettings jwtSettings,
-        TokenValidationParameters validationParameters)
+        TokenValidationParameters tokenValidationParameters)
     {
         ArgumentNullException.ThrowIfNull(jwtSettings);
         ArgumentNullException.ThrowIfNull(validationParameters);
 
         settings = jwtSettings;
-        this.validationParameters = validationParameters;
+        validationParameters = tokenValidationParameters;
 
         if (string.IsNullOrWhiteSpace(settings.SigningKey))
             throw new InvalidOperationException(
-                "JWT signing key is not configured."
-            );
+                "JWT signing key is not configured.");
 
         if (Encoding.UTF8.GetByteCount(settings.SigningKey) < 32)
             throw new InvalidOperationException(
-                "JWT signing key must be at least 32 bytes."
-            );
-
-        if (string.IsNullOrWhiteSpace(settings.Issuer))
-            throw new InvalidOperationException(
-                "JWT issuer is not configured."
-            );
-
-        if (string.IsNullOrWhiteSpace(settings.Audience))
-            throw new InvalidOperationException(
-                "JWT audience is not configured."
-            );
-
-        if (settings.TokenExpirationMinutes <= 0)
-            throw new InvalidOperationException(
-                "JWT token expiration must be greater than zero."
-            );
+                "JWT signing key must be at least 32 bytes.");
 
         signingKey = (SymmetricSecurityKey)
             validationParameters.IssuerSigningKey;
-     
+
+        if (string.IsNullOrWhiteSpace(settings.Issuer))
+            throw new InvalidOperationException(
+                "JWT issuer is not configured.");
+
+        if (string.IsNullOrWhiteSpace(settings.Audience))
+            throw new InvalidOperationException(
+                "JWT audience is not configured.");
+
+        if (settings.TokenExpirationMinutes <= 0)
+            throw new InvalidOperationException(
+                "JWT token expiration must be greater than zero.");
+
         jwt = new JwtSecurityTokenHandler
-        {            
+        {
             MapInboundClaims = false
         };
     }
@@ -83,7 +79,8 @@ public sealed class JwtTokenService
 
         var now = DateTime.UtcNow;
 
-        var expires = now.AddMinutes(settings.TokenExpirationMinutes);
+        var expires = now.AddMinutes(
+            settings.TokenExpirationMinutes);
 
         var credentials = new SigningCredentials(
             key: signingKey,
@@ -119,17 +116,17 @@ public sealed class JwtTokenService
                 jwtToken.Header.Alg != SecurityAlgorithms.HmacSha256)
                 return null;
 
-            if (string.IsNullOrWhiteSpace(
-                    principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value) ||
-                string.IsNullOrWhiteSpace(
-                    principal.FindFirst(JwtRegisteredClaimNames.Sid)?.Value) ||
-                string.IsNullOrWhiteSpace(
-                    principal.FindFirst(ClaimTypes.Role)?.Value))
+            if (string.IsNullOrWhiteSpace(principal.FindFirst(
+                    JwtRegisteredClaimNames.Sub)?.Value) ||
+                string.IsNullOrWhiteSpace(principal.FindFirst(
+                    JwtRegisteredClaimNames.Sid)?.Value) ||
+                string.IsNullOrWhiteSpace(principal.FindFirst(
+                    ClaimTypes.Role)?.Value))
                 return null;
 
             return principal;
         }
-        catch (Exception)
+        catch (SecurityTokenException)
         {
             return null;
         }
