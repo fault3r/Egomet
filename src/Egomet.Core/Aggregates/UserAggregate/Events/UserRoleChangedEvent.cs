@@ -5,6 +5,9 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Aggregates.UserAggregate.Events;
 
+/// <summary>
+/// Represents a domain event raised when a user's role changes.
+/// </summary>
 public sealed record UserRoleChangedEvent
     : DomainEvent
 {
@@ -27,5 +30,6 @@ public sealed record UserRoleChangedEvent
     }
 
     public override string ToString()
-        => $"{base.ToString()} | UserId={UserId}, Email={Email}, NewRole={NewRole}";
+        => $"{base.ToString()} | " +
+            $"UserId ={UserId}, Email={Email}, NewRole={NewRole}";
 }

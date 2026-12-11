@@ -9,13 +9,20 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.DomainServices;
 
+/// <summary>
+/// Provides domain-level services for user availability
+/// and credential verification.
+/// </summary>
 public sealed class UserDomainService(
     IUserRepository userRepository,
     IPasswordHasher passwordHasher)
     : IUserDomainService
 {
-    private readonly IUserRepository _userRepository = userRepository;
-    private readonly IPasswordHasher _passwordHasher = passwordHasher;
+    private readonly IUserRepository _userRepository
+         = userRepository;
+
+    private readonly IPasswordHasher _passwordHasher
+        = passwordHasher;
 
     public async Task<Result> VerifyAvailabilityAsync(
         EmailValueObject email,
@@ -23,8 +30,8 @@ public sealed class UserDomainService(
     {
         ArgumentNullException.ThrowIfNull(email);
 
-        var user = await _userRepository
-            .GetByEmailAsync(email, cancellationToken);
+        var user = await _userRepository.GetByEmailAsync(
+            email, cancellationToken);
 
         return user is null
             ? Result.Success()
@@ -39,18 +46,18 @@ public sealed class UserDomainService(
         ArgumentNullException.ThrowIfNull(email);
         ArgumentException.ThrowIfNullOrWhiteSpace(password);
 
-        var user = await _userRepository
-            .GetByEmailAsync(email, cancellationToken);
+        var user = await _userRepository.GetByEmailAsync(
+            email, cancellationToken);
 
         if (user is null)
         {
-            _passwordHasher.Verify(
+            _ = _passwordHasher.Verify(
                 raw: password,
                 hash: _passwordHasher.DummyHash
             );
 
-            return Result<UserAggregate>
-                .Failure("Invalid email or password.");
+            return Result<UserAggregate>.Failure(
+                "Invalid email or password.");
         }
 
         var isPasswordValid = _passwordHasher.Verify(
@@ -59,8 +66,8 @@ public sealed class UserDomainService(
         );
 
         if (!isPasswordValid)
-            return Result<UserAggregate>
-                .Failure("Invalid email or password.");
+            return Result<UserAggregate>.Failure(
+                "Invalid email or password.");
 
         return Result<UserAggregate>.Success(user);
     }

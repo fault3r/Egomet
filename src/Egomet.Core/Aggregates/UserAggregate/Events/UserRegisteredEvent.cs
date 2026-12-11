@@ -5,6 +5,9 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Aggregates.UserAggregate.Events;
 
+/// <summary>
+/// Represents a domain event raised when a new user is registered.
+/// </summary>
 public sealed record UserRegisteredEvent
     : DomainEvent
 {
@@ -27,5 +30,6 @@ public sealed record UserRegisteredEvent
     }
 
     public override string ToString()
-        => $"{base.ToString()} | UserId={UserId}, Email={Email}, FullName={FullName}";
+        => $"{base.ToString()} | " +
+            $"UserId={UserId}, Email={Email}, FullName={FullName}";
 }

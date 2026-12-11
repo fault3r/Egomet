@@ -4,6 +4,13 @@ using Egomet.Core.Interfaces;
 
 namespace Egomet.Core.Abstraction;
 
+/// <summary>
+/// Represents a value object defined by its equality components.
+/// </summary>
+/// 
+/// <typeparam name="T">
+/// The concrete value object type.
+/// </typeparam>
 public abstract class ValueObject<T>
     : IValueObject, IEquatable<T>
     where T : ValueObject<T>
@@ -51,8 +58,6 @@ public abstract class ValueObject<T>
     public static bool operator !=(
         ValueObject<T>? left,
         ValueObject<T>? right)
-    {
-        return !(left == right);
-    }
+        => !(left == right);
 }
 

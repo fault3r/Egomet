@@ -39,10 +39,7 @@ public sealed class PostgresEventOutbox(
                     ?? throw new InvalidOperationException(
                         $"Could not resolve type name for {eventType.Name}."),
                 payload: JsonSerializer.Serialize(
-                    value: domainEvent,
-                    inputType: eventType,
-                    options: JsonOptions
-                ),
+                    domainEvent, eventType, JsonOptions),
                 timestamp: DateTimeOffset.UtcNow,
                 correlationId: correlationId
             );

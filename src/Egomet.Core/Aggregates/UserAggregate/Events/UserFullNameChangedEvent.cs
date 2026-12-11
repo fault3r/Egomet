@@ -5,6 +5,9 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Aggregates.UserAggregate.Events;
 
+/// <summary>
+/// Represents a domain event raised when a user's full name changes.
+/// </summary>
 public sealed record UserFullNameChangedEvent
     : DomainEvent
 {
@@ -27,5 +30,6 @@ public sealed record UserFullNameChangedEvent
     }
 
     public override string ToString()
-        => @$"{base.ToString()} | UserId={UserId}, Email={Email}, NewFullName={NewFullName}";
+        => $"{base.ToString()} | " +
+            $"UserId={UserId}, Email={Email}, NewFullName={NewFullName}";
 }

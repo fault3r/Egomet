@@ -3,6 +3,9 @@ using System;
 
 namespace Egomet.Core.Common;
 
+/// <summary>
+/// Represents the outcome of an operation, indicating success or failure.
+/// </summary>
 public readonly struct Result
 {
     public bool IsSuccess { get; init; }
@@ -29,6 +32,14 @@ public readonly struct Result
     }
 }
 
+/// <summary>
+/// Represents the outcome of an operation, containing a value on success
+/// or an error message on failure.
+/// </summary>
+/// 
+/// <typeparam name="T">
+/// The type of the result value.
+/// </typeparam>
 public readonly struct Result<T>
     where T : class
 {

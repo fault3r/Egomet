@@ -4,6 +4,10 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Interfaces;
 
+/// <summary>
+/// Defines the contract for a user aggregate
+/// and its state-changing operations.
+/// </summary>
 public interface IUserAggregate
 {
     IdentityValueObject Id { get; }

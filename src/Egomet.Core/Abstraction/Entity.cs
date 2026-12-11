@@ -4,6 +4,16 @@ using Egomet.Core.Interfaces;
 
 namespace Egomet.Core.Abstraction;
 
+/// <summary>
+/// Represents a domain entity with a strongly typed identifier.
+/// </summary>
+/// 
+/// <typeparam name="T">
+/// The concrete entity type.
+/// </typeparam>
+/// <typeparam name="TId">
+/// The type of the entity identifier.
+/// </typeparam>
 public abstract class Entity<T, TId>
     : IEntity<TId>, IEquatable<T>
     where T : Entity<T, TId>
@@ -54,8 +64,5 @@ public abstract class Entity<T, TId>
     public static bool operator !=(
         Entity<T, TId>? left,
         Entity<T, TId>? right)
-    {
-        return !(left == right);
-    }
+        => !(left == right);
 }
-

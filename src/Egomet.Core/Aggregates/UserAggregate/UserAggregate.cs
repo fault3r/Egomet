@@ -6,6 +6,10 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Aggregates.UserAggregate;
 
+/// <summary>
+/// Represents a user aggregate responsible for managing user identity,
+/// credentials, profile information, role, status, and domain events.
+/// </summary>
 public sealed class UserAggregate
     : AggregateRoot<UserAggregate, IdentityValueObject>
 {
@@ -34,7 +38,7 @@ public sealed class UserAggregate
         PasswordHash = passwordHash;
         FullName = fullName;
         Role = role;
-        Status = status;        
+        Status = status;
     }
 
     public static UserAggregate Create(
@@ -54,8 +58,8 @@ public sealed class UserAggregate
             status
         );
 
-        user.RaiseEvent(
-            new UserRegisteredEvent(user.Id, user.Email, user.FullName));
+        user.RaiseEvent(new UserRegisteredEvent(
+            user.Id, user.Email, user.FullName));
 
         return user;
     }
@@ -70,7 +74,8 @@ public sealed class UserAggregate
 
         PasswordHash = newPasswordHash;
 
-        RaiseEvent(new UserPasswordChangedEvent(Id, Email, FullName));
+        RaiseEvent(new UserPasswordChangedEvent(
+            Id, Email, FullName));
     }
 
     public void ChangeFullName(
@@ -83,7 +88,8 @@ public sealed class UserAggregate
 
         FullName = newFullName;
 
-        RaiseEvent(new UserFullNameChangedEvent(Id, Email, FullName));
+        RaiseEvent(new UserFullNameChangedEvent(
+            Id, Email, FullName));
     }
 
     public void PromoteToAdmin()
@@ -93,7 +99,8 @@ public sealed class UserAggregate
 
         Role = RoleValueObject.Admin;
 
-        RaiseEvent(new UserRoleChangedEvent(Id, Email, Role));
+        RaiseEvent(new UserRoleChangedEvent(
+            Id, Email, Role));
     }
 
     public void DemoteToUser()
@@ -103,7 +110,8 @@ public sealed class UserAggregate
 
         Role = RoleValueObject.User;
 
-        RaiseEvent(new UserRoleChangedEvent(Id, Email, Role));
+        RaiseEvent(new UserRoleChangedEvent(
+            Id, Email, Role));
     }
 
     public void Activate()
@@ -113,7 +121,8 @@ public sealed class UserAggregate
 
         Status = StatusValueObject.Active;
 
-        RaiseEvent(new UserStatusChangedEvent(Id, Email, Status));
+        RaiseEvent(new UserStatusChangedEvent(
+            Id, Email, Status));
     }
 
     public void Deactivate()
@@ -123,7 +132,8 @@ public sealed class UserAggregate
 
         Status = StatusValueObject.Locked;
 
-        RaiseEvent(new UserStatusChangedEvent(Id, Email, Status));
+        RaiseEvent(new UserStatusChangedEvent(
+            Id, Email, Status));
     }
 
     #region ⤚EFCore

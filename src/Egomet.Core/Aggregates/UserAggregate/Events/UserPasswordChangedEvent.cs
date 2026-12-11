@@ -5,6 +5,9 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Aggregates.UserAggregate.Events;
 
+/// <summary>
+/// Represents a domain event raised when a user's password changes.
+/// </summary>
 public sealed record UserPasswordChangedEvent
     : DomainEvent
 {
@@ -27,5 +30,6 @@ public sealed record UserPasswordChangedEvent
     }
 
     public override string ToString()
-        => @$"{base.ToString()} | UserId={UserId}, Email={Email}, FullName={FullName}";
+        => $"{base.ToString()} | " +
+            $"UserId={UserId}, Email={Email}, FullName={FullName}";
 }

@@ -4,6 +4,10 @@ using Egomet.Core.Interfaces;
 
 namespace Egomet.Core.Abstraction;
 
+/// <summary>
+/// Represents a domain event with a unique identifier
+/// and occurrence timestamp.
+/// </summary>
 public abstract record DomainEvent
     : IDomainEvent
 {
@@ -17,5 +21,5 @@ public abstract record DomainEvent
     }
 
     public override string ToString()
-        => @$"[{OccurredOn:O}] {GetType().Name} (EventId={EventId})";
+        => $"[{OccurredOn:O}] {GetType().Name} (EventId={EventId})";
 }

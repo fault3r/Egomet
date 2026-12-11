@@ -5,6 +5,9 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Aggregates.UserAggregate.Events;
 
+/// <summary>
+/// Represents a domain event raised when a user's status changes.
+/// </summary>
 public sealed record UserStatusChangedEvent
     : DomainEvent
 {
@@ -27,5 +30,6 @@ public sealed record UserStatusChangedEvent
     }
 
     public override string ToString()
-        => $"{base.ToString()} | UserId={UserId}, Email={Email}, NewStatus={NewStatus}";
+        => $"{base.ToString()} | " +
+            $"UserId ={UserId}, Email={Email}, NewStatus={NewStatus}";
 }
