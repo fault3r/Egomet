@@ -8,6 +8,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Egomet.Infrastructure.Messaging.Outbox;
 
+/// <summary>
+/// Implements the transactional outbox pattern using PostgreSQL
+/// to enqueue, retrieve, and track domain event messages.
+/// </summary>
 public sealed class PostgresEventOutbox(
     IDatabaseContext dbContext
 ) : IEventOutbox

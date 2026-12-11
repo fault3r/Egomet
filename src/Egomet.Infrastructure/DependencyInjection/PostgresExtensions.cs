@@ -9,6 +9,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Egomet.Infrastructure.DependencyInjection;
 
+/// <summary>
+/// Provides extension methods for configuring and registering
+/// the PostgreSQL Entity Framework Core database context,
+/// including connection settings and transient-failure retries.
+/// </summary>
 public static class PostgresExtensions
 {
     public static IServiceCollection AddEfPostgresDbContext(

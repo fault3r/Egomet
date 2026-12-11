@@ -13,12 +13,16 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Egomet.Infrastructure.DependencyInjection;
 
+/// <summary>
+/// Provides extension methods for configuring JWT bearer authentication
+/// and registering the token service with the dependency injection container.
+/// </summary>
 public static class JwtTokenExtensions
 {
     public static IServiceCollection AddJwtAuthentication(
         this IServiceCollection services,
         IConfiguration configuration)
-    {        
+    {
         var settings = configuration
             .GetSection(nameof(JwtSettings))
             .Get<JwtSettings>()

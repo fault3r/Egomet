@@ -4,6 +4,10 @@ using Egomet.Application.Interfaces;
 
 namespace Egomet.Infrastructure.CrossCutting;
 
+/// <summary>
+/// Provides an asynchronous-flow-aware context for storing
+/// and accessing the current correlation ID.
+/// </summary>
 public sealed class CorrelationContext
     : ICorrelationContext
 {
@@ -18,7 +22,7 @@ public sealed class CorrelationContext
         ArgumentException.ThrowIfNullOrWhiteSpace(correlationId);
 
         correlationId = correlationId.Trim();
-        
+
         correlation.Value = correlationId;
     }
 

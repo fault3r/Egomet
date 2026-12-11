@@ -8,6 +8,11 @@ using Konscious.Security.Cryptography;
 
 namespace Egomet.Infrastructure.Security;
 
+/// <summary>
+/// Implements password hashing and verification using the Argon2id
+/// algorithm with cryptographically secure salts and constant-time
+/// hash comparison.
+/// </summary>
 public sealed class Argon2PasswordHasher
     : IPasswordHasher
 {

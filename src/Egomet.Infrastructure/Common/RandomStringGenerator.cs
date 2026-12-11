@@ -4,6 +4,10 @@ using System.Security.Cryptography;
 
 namespace Egomet.Infrastructure.Common;
 
+/// <summary>
+/// Provides cryptographically secure random string generation
+/// using a predefined set of characters.
+/// </summary>
 public static class RandomStringGenerator
 {
     public const string Characters =
@@ -14,7 +18,7 @@ public static class RandomStringGenerator
     public static string Generate(int length = 8)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(length);
-        
+
         ArgumentOutOfRangeException.ThrowIfGreaterThan(length, MaxLength);
 
         var generated = new char[length];

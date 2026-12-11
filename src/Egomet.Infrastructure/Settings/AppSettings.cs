@@ -3,6 +3,10 @@ using System;
 
 namespace Egomet.Infrastructure.Settings;
 
+/// <summary>
+/// Defines application configuration settings,
+/// including its name, description, and version.
+/// </summary>
 public sealed class AppSettings
 {
     public required string Name { get; init; }

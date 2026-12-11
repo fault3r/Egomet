@@ -7,6 +7,11 @@ using Egomet.Infrastructure.Persistence.Contexts;
 
 namespace Egomet.Infrastructure.UnitOfWork;
 
+/// <summary>
+/// Implements the unit of work pattern using Entity Framework Core
+/// to coordinate repository operations and persist changes
+/// within a single database context.
+/// </summary>
 public sealed class EfUnitOfWork(
     IDatabaseContext dbContext,
     IUserRepository userRepository,

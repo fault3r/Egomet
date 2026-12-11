@@ -7,6 +7,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Egomet.Infrastructure.Security.Authentication;
 
+/// <summary>
+/// Implements authentication session management using PostgreSQL,
+/// including session creation, retrieval, updating, expiration,
+/// and invalidation while enforcing per-user session limits.
+/// </summary>
 public sealed class PostgresSessionService
     : ISessionService
 {
@@ -18,7 +23,7 @@ public sealed class PostgresSessionService
         IDatabaseContext dbContext,
         SessionSettings sessionSettings)
     {
-        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(sessionSettings);
 
         _dbContext = dbContext;
         settings = sessionSettings;

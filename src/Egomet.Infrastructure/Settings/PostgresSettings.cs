@@ -3,6 +3,10 @@ using System;
 
 namespace Egomet.Infrastructure.Settings;
 
+/// <summary>
+/// Defines PostgreSQL connection settings and provides
+/// a method for building the database connection string.
+/// </summary>
 public sealed class PostgresSettings
 {
     public required string Host { get; init; }

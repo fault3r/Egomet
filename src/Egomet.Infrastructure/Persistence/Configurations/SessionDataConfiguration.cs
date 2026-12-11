@@ -6,6 +6,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Egomet.Infrastructure.Persistence.Configurations;
 
+/// <summary>
+/// Configures the Entity Framework Core mapping for
+/// <see cref="SessionData"/>.
+/// </summary>
 public sealed class SessionDataConfiguration
     : IEntityTypeConfiguration<SessionData>
 {

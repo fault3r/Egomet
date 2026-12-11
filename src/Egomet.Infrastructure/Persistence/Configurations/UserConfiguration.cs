@@ -7,6 +7,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Egomet.Infrastructure.Persistence.Configurations;
 
+/// <summary>
+/// Configures the Entity Framework Core mapping for
+/// <see cref="UserAggregate"/>.
+/// </summary>
 public sealed class UserConfiguration
     : IEntityTypeConfiguration<UserAggregate>
 {

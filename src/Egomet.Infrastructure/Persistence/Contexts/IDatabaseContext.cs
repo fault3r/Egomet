@@ -9,6 +9,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace Egomet.Infrastructure.Persistence.Contexts;
 
+/// <summary>
+/// Defines the database context contract for accessing
+/// application entities and coordinating persistence operations
+/// through Entity Framework Core.
+/// </summary>
 public interface IDatabaseContext
 {
      DbSet<UserAggregate> Users { get; }
@@ -17,7 +22,7 @@ public interface IDatabaseContext
 
      ChangeTracker ChangeTracker { get; }
      DatabaseFacade Database { get; }
-  
+
      Task<int> SaveChangesAsync(
           CancellationToken cancellationToken
      );

@@ -3,6 +3,9 @@ using System;
 
 namespace Egomet.Infrastructure.Exceptions;
 
+/// <summary>
+/// Represents an exception caused by an infrastructure-level failure.
+/// </summary>
 public class InfrastructureException
     : Exception
 {

@@ -2,6 +2,8 @@
 using System;
 using Egomet.Core.Aggregates.UserAggregate;
 using Egomet.Core.Common;
+using Egomet.Core.Exceptions;
+using Egomet.Core.Factories;
 using Egomet.Core.Interfaces;
 using Egomet.Core.Repositories;
 using Egomet.Core.Security;
@@ -10,8 +12,8 @@ using Egomet.Core.ValueObjects;
 namespace Egomet.Core.DomainServices;
 
 /// <summary>
-/// Provides domain-level services for user availability
-/// and credential verification.
+/// Provides domain-level services for user creation,
+/// availability verification, and credential validation.
 /// </summary>
 public sealed class UserDomainService(
     IUserRepository userRepository,
@@ -23,6 +25,38 @@ public sealed class UserDomainService(
 
     private readonly IPasswordHasher _passwordHasher
         = passwordHasher;
+
+    public Result<UserAggregate> CreateUser(
+    string email,
+    string password,
+    string fullName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(email);
+        ArgumentException.ThrowIfNullOrWhiteSpace(password);
+        ArgumentException.ThrowIfNullOrWhiteSpace(fullName);
+
+        try
+        {
+            var emailValue = EmailValueObject.Parse(email);
+
+            var hash = _passwordHasher.Compute(password);
+            var passwordHashValue = PasswordHashValueObject.Parse(hash);
+
+            var fullNameValue = FullNameValueObject.Parse(fullName);
+
+            var user = UserFactory.Create(
+                emailValue,
+                passwordHashValue,
+                fullNameValue
+            );
+
+            return Result<UserAggregate>.Success(user);
+        }
+        catch (DomainException ex)
+        {
+            return Result<UserAggregate>.Failure(ex.Message);
+        }
+    }
 
     public async Task<Result> VerifyAvailabilityAsync(
         EmailValueObject email,

@@ -6,7 +6,7 @@ using Egomet.Core.Exceptions;
 namespace Egomet.Core.ValueObjects;
 
 /// <summary>
-/// Represents a validated user role with predefined role values.
+/// Represents a validated role with predefined role values.
 /// </summary>
 public sealed class RoleValueObject
     : ValueObject<RoleValueObject>
