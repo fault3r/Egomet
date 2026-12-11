@@ -13,7 +13,7 @@ namespace Egomet.Infrastructure.Security.Authentication;
 
 /// <summary>
 /// Implements JWT access token generation and validation,
-/// along with secure refresh token generation, hashing, and verification.
+/// along with secure refresh token generation, hashing and verification.
 /// </summary>
 public sealed class JwtTokenService
     : ITokenService

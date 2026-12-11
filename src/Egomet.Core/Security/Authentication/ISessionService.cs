@@ -4,7 +4,8 @@ using System;
 namespace Egomet.Core.Security.Authentication;
 
 /// <summary>
-/// Defines operations for managing user authentication sessions.
+/// Defines operations for managing user authentication sessions,
+/// including creation, retrieval, existence checks, updating and invalidation.
 /// </summary>
 public interface ISessionService
 {

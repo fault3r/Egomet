@@ -5,7 +5,7 @@ namespace Egomet.Infrastructure.Settings;
 
 /// <summary>
 /// Defines application configuration settings,
-/// including its name, description, and version.
+/// including its name, description and version.
 /// </summary>
 public sealed class AppSettings
 {

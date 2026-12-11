@@ -8,7 +8,7 @@ namespace Egomet.Core.Aggregates.UserAggregate;
 
 /// <summary>
 /// Represents a user aggregate responsible for managing user identity,
-/// credentials, profile information, role, status, and domain events.
+/// credentials, profile information, role, status and domain events.
 /// </summary>
 public sealed class UserAggregate
     : AggregateRoot<UserAggregate, IdentityValueObject>

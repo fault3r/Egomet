@@ -5,7 +5,7 @@ namespace Egomet.Infrastructure.Settings;
 
 /// <summary>
 /// Defines JWT authentication configuration settings,
-/// including issuer, audience, signing key, and token expiration.
+/// including issuer, audience, signing key and token expiration.
 /// </summary>
 public sealed class JwtSettings
 {

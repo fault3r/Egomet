@@ -10,7 +10,7 @@ namespace Egomet.Infrastructure.Repositories;
 
 /// <summary>
 /// Implements user repository operations using Entity Framework Core
-/// to create, retrieve, update, and delete user aggregates.
+/// to create, retrieve, update and delete user aggregates.
 /// </summary>
 public sealed class UserRepository(
     IDatabaseContext context

@@ -13,7 +13,7 @@ namespace Egomet.Core.DomainServices;
 
 /// <summary>
 /// Provides domain-level services for user creation,
-/// availability verification, and credential validation.
+/// availability verification and credential validation.
 /// </summary>
 public sealed class UserDomainService(
     IUserRepository userRepository,

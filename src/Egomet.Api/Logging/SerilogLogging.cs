@@ -7,7 +7,8 @@ namespace Egomet.Api.Logging;
 
 /// <summary>
 /// Provides Serilog logging configuration for the API host,
-/// including log levels, contextual enrichment, and hourly rolling file output.
+/// including log levels, contextual enrichment
+/// and hourly rolling file output.
 /// </summary>
 public static class SerilogLogging
 {

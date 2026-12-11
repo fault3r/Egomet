@@ -9,7 +9,7 @@ namespace Egomet.Infrastructure.Persistence.Contexts;
 
 /// <summary>
 /// Provides the PostgreSQL Entity Framework Core database context
-/// for managing users, authentication sessions, and outbox events.
+/// for managing users, authentication sessions and outbox events.
 /// </summary>
 public sealed class PostgresDbContext(
     DbContextOptions<PostgresDbContext> options
