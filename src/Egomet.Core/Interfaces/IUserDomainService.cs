@@ -7,8 +7,8 @@ using Egomet.Core.ValueObjects;
 namespace Egomet.Core.Interfaces;
 
 /// <summary>
-/// Defines domain-level services for user availability
-/// and credential verification.
+/// Defines domain-level services for user availability verification
+/// and credential validation.
 /// </summary>
 public interface IUserDomainService
 {

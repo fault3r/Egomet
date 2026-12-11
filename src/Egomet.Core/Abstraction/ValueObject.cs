@@ -28,8 +28,8 @@ public abstract class ValueObject<T>
         if (other is null)
             return false;
 
-        return GetEqualityComponents()
-            .SequenceEqual(other.GetEqualityComponents());
+        return GetEqualityComponents().SequenceEqual(
+            other.GetEqualityComponents());
     }
 
     public override int GetHashCode()

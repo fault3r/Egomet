@@ -16,12 +16,12 @@ public sealed class UserFactory
         PasswordHashValueObject passwordHash,
         FullNameValueObject fullname)
     {
-        var defaultId = IdentityValueObject.From(Guid.NewGuid());
+        var newId = IdentityValueObject.New();
         var defaultRole = RoleValueObject.User;
         var defaultStatus = StatusValueObject.Pending;
 
         return UserAggregate.Create(
-            defaultId,
+            newId,
             email,
             passwordHash,
             fullname,

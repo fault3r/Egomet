@@ -64,6 +64,9 @@ public sealed class IdentityValueObject
     public static IdentityValueObject Parse(string value)
         => new(value);
 
+    public static IdentityValueObject New()
+        => new(Guid.NewGuid());
+
     public static bool TryParse(
         string? value,
         out IdentityValueObject? identity)

@@ -4,7 +4,8 @@ using System;
 namespace Egomet.Core.Messaging.Outbox;
 
 /// <summary>
-/// Represents a domain event message tracked by the outbox pattern.
+/// Represents a domain event message
+/// tracked by the outbox pattern.
 /// </summary>
 public sealed class EventMessage
 {
