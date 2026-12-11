@@ -5,6 +5,10 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Factories;
 
+/// <summary>
+/// Provides factory methods for creating user aggregates
+/// with default or specified values.
+/// </summary>
 public sealed class UserFactory
 {
     public static UserAggregate Create(

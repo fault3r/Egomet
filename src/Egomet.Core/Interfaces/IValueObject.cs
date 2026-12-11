@@ -3,4 +3,8 @@ using System;
 
 namespace Egomet.Core.Interfaces;
 
-public interface IValueObject { }
+/// <summary>
+/// Marks a type as a domain value object.
+/// </summary>
+public interface IValueObject
+{ }

@@ -5,6 +5,9 @@ using Egomet.Core.Exceptions;
 
 namespace Egomet.Core.ValueObjects;
 
+/// <summary>
+/// Represents a validated, non-empty GUID-based identity.
+/// </summary>
 public sealed class IdentityValueObject
     : ValueObject<IdentityValueObject>
 {

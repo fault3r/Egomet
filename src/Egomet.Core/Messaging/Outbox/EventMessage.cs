@@ -3,14 +3,17 @@ using System;
 
 namespace Egomet.Core.Messaging.Outbox;
 
+/// <summary>
+/// Represents a domain event message tracked by the outbox pattern.
+/// </summary>
 public sealed class EventMessage
 {
     public Guid Id { get; init; }
     public string Type { get; init; }
     public string Payload { get; init; }
     public DateTimeOffset Timestamp { get; init; }
-    public bool Published { get; private set; } 
-    public DateTimeOffset? PublishedAt { get; private set; } 
+    public bool Published { get; private set; }
+    public DateTimeOffset? PublishedAt { get; private set; }
     public string CorrelationId { get; init; }
 
     public EventMessage(

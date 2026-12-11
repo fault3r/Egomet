@@ -3,6 +3,9 @@ using System;
 
 namespace Egomet.Core.Security.Authentication;
 
+/// <summary>
+/// Defines operations for managing user authentication sessions.
+/// </summary>
 public interface ISessionService
 {
     Task CreateAsync(

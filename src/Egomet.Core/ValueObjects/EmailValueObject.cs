@@ -5,6 +5,9 @@ using Egomet.Core.Exceptions;
 
 namespace Egomet.Core.ValueObjects;
 
+/// <summary>
+/// Represents a validated email address with normalized formatting.
+/// </summary>
 public sealed class EmailValueObject
     : ValueObject<EmailValueObject>
 {

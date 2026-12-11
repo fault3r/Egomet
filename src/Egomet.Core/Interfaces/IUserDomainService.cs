@@ -6,6 +6,10 @@ using Egomet.Core.ValueObjects;
 
 namespace Egomet.Core.Interfaces;
 
+/// <summary>
+/// Defines domain-level services for user availability
+/// and credential verification.
+/// </summary>
 public interface IUserDomainService
 {
     Task<Result> VerifyAvailabilityAsync(

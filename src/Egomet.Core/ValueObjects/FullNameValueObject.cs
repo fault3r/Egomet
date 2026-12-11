@@ -5,6 +5,9 @@ using Egomet.Core.Exceptions;
 
 namespace Egomet.Core.ValueObjects;
 
+/// <summary>
+/// Represents a validated full name consisting of first and last names.
+/// </summary>
 public sealed class FullNameValueObject
     : ValueObject<FullNameValueObject>
 {

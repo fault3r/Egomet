@@ -4,6 +4,9 @@ using System.Security.Claims;
 
 namespace Egomet.Core.Security.Authentication;
 
+/// <summary>
+/// Defines operations for managing access and refresh tokens.
+/// </summary>
 public interface ITokenService
 {
     string GenerateAccessToken(

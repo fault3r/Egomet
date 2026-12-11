@@ -5,6 +5,9 @@ using Egomet.Core.Exceptions;
 
 namespace Egomet.Core.ValueObjects;
 
+/// <summary>
+/// Represents a validated user status with predefined status values.
+/// </summary>
 public sealed class StatusValueObject
     : ValueObject<StatusValueObject>
 {

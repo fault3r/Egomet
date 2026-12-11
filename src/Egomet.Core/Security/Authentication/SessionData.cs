@@ -3,6 +3,10 @@ using System;
 
 namespace Egomet.Core.Security.Authentication;
 
+/// <summary>
+/// Represents an authentication session containing refresh token,
+/// device, and user information.
+/// </summary>
 public sealed class SessionData
 {
     public required string RefreshTokenHash { get; set; }

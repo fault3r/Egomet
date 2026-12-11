@@ -5,6 +5,9 @@ using Egomet.Core.Exceptions;
 
 namespace Egomet.Core.ValueObjects;
 
+/// <summary>
+/// Represents a validated password hash.
+/// </summary>
 public sealed class PasswordHashValueObject
     : ValueObject<PasswordHashValueObject>
 {
