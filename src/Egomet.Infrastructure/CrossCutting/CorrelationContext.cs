@@ -27,7 +27,5 @@ public sealed class CorrelationContext
     }
 
     public void Reset()
-    {
-        correlation.Value = null;
-    }
+        => correlation.Value = null;
 }

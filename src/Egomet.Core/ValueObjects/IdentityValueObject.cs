@@ -37,7 +37,6 @@ public sealed class IdentityValueObject
         return true;
     }
 
-
     private static bool TryValidate(
         string? value,
         out Guid validated)
@@ -64,9 +63,6 @@ public sealed class IdentityValueObject
     public static IdentityValueObject Parse(string value)
         => new(value);
 
-    public static IdentityValueObject New()
-        => new(Guid.NewGuid());
-
     public static bool TryParse(
         string? value,
         out IdentityValueObject? identity)
@@ -80,6 +76,9 @@ public sealed class IdentityValueObject
 
         return true;
     }
+
+    public static IdentityValueObject New()
+        => new(Guid.NewGuid());
 
     public override string ToString()
         => Value.ToString();

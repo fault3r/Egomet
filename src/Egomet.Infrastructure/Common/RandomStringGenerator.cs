@@ -25,7 +25,8 @@ public static class RandomStringGenerator
 
         for (int i = 0; i < length; i++)
         {
-            int index = RandomNumberGenerator.GetInt32(Characters.Length);
+            int index = RandomNumberGenerator.GetInt32(
+                Characters.Length);
 
             generated[i] = Characters[index];
         }
