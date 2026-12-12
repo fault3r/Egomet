@@ -25,6 +25,14 @@ public sealed class Argon2PasswordHasher
 
     private const int Version = 19;
 
+    public string DummyHash { get; }
+
+    public Argon2PasswordHasher()
+    {
+        DummyHash = Compute(
+            "ARGON2.Hasher.Security.Cryptography.DummyHash!");
+    }
+    
     public string Compute(string raw)
     {
         ArgumentNullException.ThrowIfNull(raw);
@@ -144,12 +152,5 @@ public sealed class Argon2PasswordHasher
             CultureInfo.InvariantCulture,
             out value
         );
-    }
-
-    public string DummyHash { get; }
-
-    public Argon2PasswordHasher()
-    {
-        DummyHash = Compute("Egomet.Infrastructure.Security.Dummy.Hash!");
     }
 }

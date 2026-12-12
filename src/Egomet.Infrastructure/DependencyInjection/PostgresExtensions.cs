@@ -40,7 +40,8 @@ public static class PostgresExtensions
                     config.EnableRetryOnFailure(
                         maxRetryCount: 3,
                         maxRetryDelay: TimeSpan.FromSeconds(5),
-                        errorCodesToAdd: null);
+                        errorCodesToAdd: null
+                    );
                 });
         });
 

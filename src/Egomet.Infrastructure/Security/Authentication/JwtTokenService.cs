@@ -7,7 +7,7 @@ using Egomet.Core.Security.Authentication;
 using Egomet.Infrastructure.Common;
 using Egomet.Infrastructure.Settings;
 using Microsoft.IdentityModel.Tokens;
-using BCrypt.Net;
+using Egomet.Core.Security;
 
 namespace Egomet.Infrastructure.Security.Authentication;
 
@@ -20,15 +20,17 @@ public sealed class JwtTokenService
 {
     private readonly JwtSecurityTokenHandler jwt;
     private readonly SymmetricSecurityKey signingKey;
-
     private readonly TokenValidationParameters validationParameters;
     private readonly JwtSettings settings;
 
     private const int RefreshTokenLength = 50;
 
+    private readonly IRefreshTokenHasher _refreshTokenHasher;
+
     public JwtTokenService(
         JwtSettings jwtSettings,
-        TokenValidationParameters tokenValidationParameters)
+        TokenValidationParameters tokenValidationParameters,
+        IRefreshTokenHasher refreshTokenHasher)
     {
         ArgumentNullException.ThrowIfNull(jwtSettings);
         ArgumentNullException.ThrowIfNull(validationParameters);
@@ -63,6 +65,8 @@ public sealed class JwtTokenService
         {
             MapInboundClaims = false
         };
+
+        _refreshTokenHasher = refreshTokenHasher;
     }
 
     public string GenerateAccessToken(
@@ -88,7 +92,8 @@ public sealed class JwtTokenService
 
         var credentials = new SigningCredentials(
             key: signingKey,
-            algorithm: SecurityAlgorithms.HmacSha256);
+            algorithm: SecurityAlgorithms.HmacSha256
+        );
 
         var token = new JwtSecurityToken(
             issuer: settings.Issuer,
@@ -96,7 +101,8 @@ public sealed class JwtTokenService
             claims: claims,
             notBefore: now,
             expires: expires,
-            signingCredentials: credentials);
+            signingCredentials: credentials
+        );
 
         return jwt.WriteToken(token);
     }
@@ -146,7 +152,7 @@ public sealed class JwtTokenService
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(raw);
 
-        return BCrypt.Net.BCrypt.HashPassword(raw);
+        return _refreshTokenHasher.Compute(raw);
     }
 
     public bool VerifyRefreshToken(string raw, string hash)
@@ -154,13 +160,10 @@ public sealed class JwtTokenService
         ArgumentException.ThrowIfNullOrWhiteSpace(raw);
         ArgumentException.ThrowIfNullOrWhiteSpace(hash);
 
-        try
-        {
-            return BCrypt.Net.BCrypt.Verify(raw, hash);
-        }
-        catch (SaltParseException)
-        {
-            return false;
-        }
+        return _refreshTokenHasher.Verify(
+            raw,
+            hash
+        );
     }
+
 }
