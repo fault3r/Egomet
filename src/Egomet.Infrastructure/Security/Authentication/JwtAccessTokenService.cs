@@ -4,36 +4,29 @@ using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Egomet.Core.Security.Authentication;
-using Egomet.Infrastructure.Common;
 using Egomet.Infrastructure.Settings;
 using Microsoft.IdentityModel.Tokens;
-using Egomet.Core.Security;
 
 namespace Egomet.Infrastructure.Security.Authentication;
 
 /// <summary>
-/// Implements JWT access token generation and validation,
-/// along with secure refresh token generation, hashing and verification.
+/// Implements JWT access token generation, validation
+/// and claims extraction.
 /// </summary>
-public sealed class JwtTokenService
-    : ITokenService
+public sealed class JwtAccessTokenService
+    : IAccessTokenService
 {
     private readonly JwtSecurityTokenHandler jwt;
     private readonly SymmetricSecurityKey signingKey;
     private readonly TokenValidationParameters validationParameters;
     private readonly JwtSettings settings;
 
-    private const int RefreshTokenLength = 50;
-
-    private readonly IRefreshTokenHasher _refreshTokenHasher;
-
-    public JwtTokenService(
+    public JwtAccessTokenService(
         JwtSettings jwtSettings,
-        TokenValidationParameters tokenValidationParameters,
-        IRefreshTokenHasher refreshTokenHasher)
+        TokenValidationParameters tokenValidationParameters)
     {
         ArgumentNullException.ThrowIfNull(jwtSettings);
-        ArgumentNullException.ThrowIfNull(validationParameters);
+        ArgumentNullException.ThrowIfNull(tokenValidationParameters);
 
         settings = jwtSettings;
         validationParameters = tokenValidationParameters;
@@ -65,11 +58,9 @@ public sealed class JwtTokenService
         {
             MapInboundClaims = false
         };
-
-        _refreshTokenHasher = refreshTokenHasher;
     }
 
-    public string GenerateAccessToken(
+    public string Generate(
         string sessionId,
         string userId,
         string role)
@@ -107,7 +98,7 @@ public sealed class JwtTokenService
         return jwt.WriteToken(token);
     }
 
-    public ClaimsPrincipal? ReadAccessTokenClaims(string token)
+    public ClaimsPrincipal? ReadClaims(string token)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
 
@@ -141,29 +132,4 @@ public sealed class JwtTokenService
             return null;
         }
     }
-
-    public string GenerateRefreshToken()
-    {
-        return RandomStringGenerator
-            .Generate(length: RefreshTokenLength);
-    }
-
-    public string ComputeRefreshTokenHash(string raw)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(raw);
-
-        return _refreshTokenHasher.Compute(raw);
-    }
-
-    public bool VerifyRefreshToken(string raw, string hash)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(raw);
-        ArgumentException.ThrowIfNullOrWhiteSpace(hash);
-
-        return _refreshTokenHasher.Verify(
-            raw,
-            hash
-        );
-    }
-
 }

@@ -14,7 +14,7 @@ namespace Egomet.Infrastructure.DependencyInjection;
 /// the PostgreSQL Entity Framework Core database context,
 /// including connection settings and transient-failure retries.
 /// </summary>
-public static class PostgresExtensions
+public static class PostgresDbContextExtensions
 {
     public static IServiceCollection AddEfPostgresDbContext(
         this IServiceCollection services,

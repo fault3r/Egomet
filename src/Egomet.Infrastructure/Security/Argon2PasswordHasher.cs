@@ -19,10 +19,8 @@ public sealed class Argon2PasswordHasher
     private const int MemorySize = 65536;
     private const int Iterations = 3;
     private const int DegreeOfParallelism = 1;
-
     private const int SaltSize = 16;
     private const int HashSize = 32;
-
     private const int Version = 19;
 
     public string DummyHash { get; }

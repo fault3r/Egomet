@@ -16,7 +16,7 @@ public sealed class PostgresEventOutbox(
     IDatabaseContext dbContext
 ) : IEventOutbox
 {
-    private readonly IDatabaseContext _context = dbContext;
+    private readonly IDatabaseContext _dbContext = dbContext;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -49,7 +49,7 @@ public sealed class PostgresEventOutbox(
             );
         });
 
-        await _context.Events
+        await _dbContext.Events
             .AddRangeAsync(messages, cancellationToken);
     }
 
@@ -59,7 +59,7 @@ public sealed class PostgresEventOutbox(
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
 
-        return await _context.Events
+        return await _dbContext.Events
             .AsNoTracking()
             .Where(p => !p.Published)
             .OrderBy(p => p.Timestamp)
@@ -72,7 +72,7 @@ public sealed class PostgresEventOutbox(
         Guid messageId,
         CancellationToken cancellationToken = default)
     {
-        var message = await _context.Events.FirstOrDefaultAsync(
+        var message = await _dbContext.Events.FirstOrDefaultAsync(
             p => p.Id == messageId,
             cancellationToken
         ) ?? throw new InvalidOperationException(
@@ -80,6 +80,6 @@ public sealed class PostgresEventOutbox(
 
         message.MarkAsPublished();
 
-        await _context.SaveChangesAsync(cancellationToken);
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

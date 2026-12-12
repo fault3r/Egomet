@@ -13,10 +13,10 @@ namespace Egomet.Infrastructure.Repositories;
 /// to create, retrieve, update and delete user aggregates.
 /// </summary>
 public sealed class UserRepository(
-    IDatabaseContext context
+    IDatabaseContext dbContext
 ) : IUserRepository
 {
-    private readonly IDatabaseContext _context = context;
+    private readonly IDatabaseContext _dbContext = dbContext;
 
     public async Task CreateAsync(
         UserAggregate user,
@@ -24,7 +24,7 @@ public sealed class UserRepository(
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        await _context.Users.AddAsync(
+        await _dbContext.Users.AddAsync(
             user,
             cancellationToken
         );
@@ -36,7 +36,7 @@ public sealed class UserRepository(
     {
         ArgumentNullException.ThrowIfNull(identity);
 
-        return await _context.Users.FirstOrDefaultAsync(
+        return await _dbContext.Users.FirstOrDefaultAsync(
             x => x.Id == identity,
             cancellationToken
         );
@@ -48,7 +48,7 @@ public sealed class UserRepository(
     {
         ArgumentNullException.ThrowIfNull(email);
 
-        return await _context.Users.FirstOrDefaultAsync(
+        return await _dbContext.Users.FirstOrDefaultAsync(
             x => x.Email == email,
             cancellationToken
         );
@@ -60,7 +60,7 @@ public sealed class UserRepository(
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        _context.Users.Update(user);
+        _dbContext.Users.Update(user);
 
         return Task.CompletedTask;
     }
@@ -77,6 +77,6 @@ public sealed class UserRepository(
         );
 
         if (user is not null)
-            _context.Users.Remove(user);
+            _dbContext.Users.Remove(user);
     }
 }

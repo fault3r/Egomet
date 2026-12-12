@@ -18,7 +18,7 @@ public sealed class EfUnitOfWork(
     IEventOutbox eventOutbox)
     : IUnitOfWork
 {
-    private readonly IDatabaseContext _context
+    private readonly IDatabaseContext _dbContext
         = dbContext;
 
     public IUserRepository UserRepository { get; }
@@ -30,7 +30,7 @@ public sealed class EfUnitOfWork(
     public async Task<int> CommitAsync(
         CancellationToken cancellationToken = default)
     {
-        return await _context.SaveChangesAsync(
+        return await _dbContext.SaveChangesAsync(
             cancellationToken);
     }
 }

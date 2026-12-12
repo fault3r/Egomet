@@ -17,7 +17,7 @@ namespace Egomet.Infrastructure.DependencyInjection;
 /// Provides extension methods for configuring JWT bearer authentication
 /// and registering the token service with the dependency injection container.
 /// </summary>
-public static class JwtTokenExtensions
+public static class JwtAccessTokenExtensions
 {
     public static IServiceCollection AddJwtAuthentication(
         this IServiceCollection services,
@@ -69,8 +69,8 @@ public static class JwtTokenExtensions
             options.MapInboundClaims = false;
         });
 
-        services.AddSingleton<ITokenService>(
-            _ => new JwtTokenService(
+        services.AddSingleton<IAccessTokenService>(
+            _ => new JwtAccessTokenService(
                 settings,
                 validationParameters.Clone()
             ));
