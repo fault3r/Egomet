@@ -1,6 +1,6 @@
 
 using System;
-using Egomet.Core.Security.Authentication;
+using Egomet.Application.Abstractions.Authentication;
 using Egomet.Infrastructure.Persistence.Contexts;
 using Egomet.Infrastructure.Settings;
 using Microsoft.EntityFrameworkCore;
@@ -69,8 +69,6 @@ public sealed class PostgresSessionService
         }
 
         await _dbContext.Sessions.AddAsync(session, cancellationToken);
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<bool> ExistsAsync(
@@ -101,28 +99,6 @@ public sealed class PostgresSessionService
             );
     }
 
-    public async Task UpdateAsync(
-        SessionData session,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(session);
-
-        var existingSession = await _dbContext.Sessions
-            .FirstOrDefaultAsync(
-                x => x.SessionId == session.SessionId,
-                cancellationToken
-            );
-
-        if (existingSession is null)
-            return;
-
-        existingSession.RefreshTokenHash = session.RefreshTokenHash;
-        existingSession.RefreshTokenExpiresAt = session.RefreshTokenExpiresAt;
-        existingSession.LastAccessedAt = session.LastAccessedAt;
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
-    }
-
     public async Task InvalidateAsync(
         string sessionId,
         CancellationToken cancellationToken = default)
@@ -139,8 +115,6 @@ public sealed class PostgresSessionService
             return;
 
         _dbContext.Sessions.Remove(session);
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task InvalidateAllAsync(
@@ -157,7 +131,5 @@ public sealed class PostgresSessionService
             return;
 
         _dbContext.Sessions.RemoveRange(sessions);
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

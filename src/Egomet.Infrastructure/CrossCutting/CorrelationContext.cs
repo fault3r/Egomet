@@ -1,6 +1,6 @@
 
 using System;
-using Egomet.Application.Interfaces;
+using Egomet.Application.Abstractions;
 
 namespace Egomet.Infrastructure.CrossCutting;
 

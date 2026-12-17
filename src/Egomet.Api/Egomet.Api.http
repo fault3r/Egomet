@@ -1,0 +1,79 @@
+@baseUrl = http://localhost:5111
+@accessToken = replace-with-access-token
+@sessionId = replace-with-session-id
+@refreshToken = replace-with-refresh-token
+@userId = replace-with-user-id
+@correlationId = 11111111-1111-4111-8111-111111111111
+
+### Register a Pending user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+X-Correlation-ID: {{correlationId}}
+
+{
+  "email": "user@example.com",
+  "password": "ChangeThisPassword123!",
+  "fullName": "Example User"
+}
+
+### Login after an administrator activates the account
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "ChangeThisPassword123!",
+  "deviceId": "local-dev"
+}
+
+### Rotate refresh token
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "sessionId": "{{sessionId}}",
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Read current profile
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{accessToken}}
+
+### Update current profile
+PUT {{baseUrl}}/api/users/me
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Updated Example User"
+}
+
+### List users (administrator)
+GET {{baseUrl}}/api/admin/users?skip=0&take=50
+Authorization: Bearer {{accessToken}}
+
+### Read user (administrator)
+GET {{baseUrl}}/api/admin/users/{{userId}}
+Authorization: Bearer {{accessToken}}
+
+### Change user role (administrator)
+PUT {{baseUrl}}/api/admin/users/{{userId}}/role
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+### Activate user (administrator)
+PUT {{baseUrl}}/api/admin/users/{{userId}}/status
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "active"
+}
+
+### Logout current session
+POST {{baseUrl}}/api/auth/logout
+Authorization: Bearer {{accessToken}}

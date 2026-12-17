@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
 
   postgres-dev:
@@ -12,7 +10,31 @@ services:
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${API_PORT:-5012}:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      PostgresSettings__Host: postgres-dev
+      PostgresSettings__Port: 5432
+      PostgresSettings__Username: ${POSTGRES_USER}
+      PostgresSettings__Password: ${POSTGRES_PASSWORD}
+      PostgresSettings__Database: ${POSTGRES_DB}
+      JwtSettings__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY to a secret of at least 32 bytes}
+    depends_on:
+      postgres-dev:
+        condition: service_healthy
     restart: unless-stopped
  
 volumes:

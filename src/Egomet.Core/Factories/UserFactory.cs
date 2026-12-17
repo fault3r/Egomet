@@ -9,7 +9,7 @@ namespace Egomet.Core.Factories;
 /// Provides factory methods for creating user aggregates
 /// with default or specified values.
 /// </summary>
-public sealed class UserFactory
+public static class UserFactory
 {
     public static UserAggregate Create(
         EmailValueObject email,

@@ -2,7 +2,7 @@
 using System;
 using System.Security.Claims;
 using System.Text;
-using Egomet.Core.Security.Authentication;
+using Egomet.Application.Abstractions.Authentication;
 using Egomet.Infrastructure.Exceptions;
 using Egomet.Infrastructure.Security.Authentication;
 using Egomet.Infrastructure.Settings;
@@ -29,6 +29,17 @@ public static class JwtAccessTokenExtensions
             ?? throw new InfrastructureException(
                 $"Missing or invalid configuration section '{nameof(JwtSettings)}'.");
 
+        if (string.IsNullOrWhiteSpace(settings.SigningKey) ||
+            Encoding.UTF8.GetByteCount(settings.SigningKey) < 32)
+            throw new InfrastructureException(
+                "JWT signing key must be configured with at least 32 bytes.");
+
+        if (string.IsNullOrWhiteSpace(settings.Issuer) ||
+            string.IsNullOrWhiteSpace(settings.Audience) ||
+            settings.TokenExpirationMinutes <= 0)
+            throw new InfrastructureException(
+                "JWT issuer, audience and a positive token lifetime must be configured.");
+
         var signingKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(settings.SigningKey));
 
@@ -50,7 +61,7 @@ public static class JwtAccessTokenExtensions
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             ClockSkew = TimeSpan.FromSeconds(30),
 
-            RoleClaimType = ClaimTypes.Role,
+            RoleClaimType = "role",
         };
 
         services.AddAuthentication(options =>
@@ -64,16 +75,14 @@ public static class JwtAccessTokenExtensions
         .AddJwtBearer(options =>
         {
             options.TokenValidationParameters = validationParameters;
-            options.SaveToken = true;
-            options.RequireHttpsMetadata = false;
             options.MapInboundClaims = false;
+            options.EventsType = typeof(SessionValidationJwtBearerEvents);
         });
 
+        services.AddSingleton(settings);
+        services.AddScoped<SessionValidationJwtBearerEvents>();
         services.AddSingleton<IAccessTokenService>(
-            _ => new JwtAccessTokenService(
-                settings,
-                validationParameters.Clone()
-            ));
+            _ => new JwtAccessTokenService(settings));
 
         return services;
     }

@@ -3,7 +3,7 @@ using System;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Egomet.Core.Security;
+using Egomet.Application.Abstractions.Authentication;
 using Konscious.Security.Cryptography;
 
 namespace Egomet.Infrastructure.Security;

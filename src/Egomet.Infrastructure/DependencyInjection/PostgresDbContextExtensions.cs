@@ -26,6 +26,14 @@ public static class PostgresDbContextExtensions
             ?? throw new InfrastructureException(
                 $"Missing or invalid configuration section '{nameof(PostgresSettings)}'.");
 
+        if (string.IsNullOrWhiteSpace(settings.Host) ||
+            settings.Port is <= 0 or > 65535 ||
+            string.IsNullOrWhiteSpace(settings.Username) ||
+            string.IsNullOrWhiteSpace(settings.Password) ||
+            string.IsNullOrWhiteSpace(settings.Database))
+            throw new InfrastructureException(
+                "PostgreSQL host, port, username, password and database must be configured.");
+
         var connectionString = settings.ToConnectionString();
 
         services.AddDbContext<PostgresDbContext>(options =>

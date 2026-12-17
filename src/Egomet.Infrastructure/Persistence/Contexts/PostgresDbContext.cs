@@ -1,8 +1,8 @@
 
 using System;
 using Egomet.Core.Aggregates.UserAggregate;
-using Egomet.Core.Messaging.Outbox;
-using Egomet.Core.Security.Authentication;
+using Egomet.Application.Abstractions.Authentication;
+using Egomet.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Egomet.Infrastructure.Persistence.Contexts;
@@ -29,6 +29,7 @@ public sealed class PostgresDbContext(
     {
         base.OnModelCreating(builder);
 
+        builder.HasPostgresExtension("citext");
         builder.ApplyConfigurationsFromAssembly(
             typeof(PostgresDbContext).Assembly);
     }

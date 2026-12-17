@@ -3,7 +3,7 @@ using System;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using Egomet.Core.Security.Authentication;
+using Egomet.Application.Abstractions.Authentication;
 using Egomet.Infrastructure.Settings;
 using Microsoft.IdentityModel.Tokens;
 
@@ -18,18 +18,14 @@ public sealed class JwtAccessTokenService
 {
     private readonly JwtSecurityTokenHandler jwt;
     private readonly SymmetricSecurityKey signingKey;
-    private readonly TokenValidationParameters validationParameters;
     private readonly JwtSettings settings;
 
     public JwtAccessTokenService(
-        JwtSettings jwtSettings,
-        TokenValidationParameters tokenValidationParameters)
+        JwtSettings jwtSettings)
     {
         ArgumentNullException.ThrowIfNull(jwtSettings);
-        ArgumentNullException.ThrowIfNull(tokenValidationParameters);
 
         settings = jwtSettings;
-        validationParameters = tokenValidationParameters;
 
         if (string.IsNullOrWhiteSpace(settings.SigningKey))
             throw new InvalidOperationException(
@@ -39,8 +35,8 @@ public sealed class JwtAccessTokenService
             throw new InvalidOperationException(
                 "JWT signing key must be at least 32 bytes.");
 
-        signingKey = (SymmetricSecurityKey)
-            validationParameters.IssuerSigningKey;
+        signingKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(settings.SigningKey));
 
         if (string.IsNullOrWhiteSpace(settings.Issuer))
             throw new InvalidOperationException(
@@ -73,7 +69,7 @@ public sealed class JwtAccessTokenService
         {
             new(JwtRegisteredClaimNames.Sub, userId),
             new(JwtRegisteredClaimNames.Sid, sessionId),
-            new(ClaimTypes.Role, role)
+            new("role", role)
         };
 
         var now = DateTime.UtcNow;
@@ -98,38 +94,4 @@ public sealed class JwtAccessTokenService
         return jwt.WriteToken(token);
     }
 
-    public ClaimsPrincipal? ReadClaims(string token)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(token);
-
-        if (token.Length > 8192)
-            return null;
-
-        try
-        {
-            var principal = jwt.ValidateToken(
-                token,
-                validationParameters,
-                out var validatedToken
-            );
-
-            if (validatedToken is not JwtSecurityToken jwtToken ||
-                jwtToken.Header.Alg != SecurityAlgorithms.HmacSha256)
-                return null;
-
-            if (string.IsNullOrWhiteSpace(principal.FindFirst(
-                    JwtRegisteredClaimNames.Sub)?.Value) ||
-                string.IsNullOrWhiteSpace(principal.FindFirst(
-                    JwtRegisteredClaimNames.Sid)?.Value) ||
-                string.IsNullOrWhiteSpace(principal.FindFirst(
-                    ClaimTypes.Role)?.Value))
-                return null;
-
-            return principal;
-        }
-        catch (SecurityTokenException)
-        {
-            return null;
-        }
-    }
 }

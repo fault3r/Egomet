@@ -1,9 +1,10 @@
 
 using System;
-using Egomet.Core.Messaging.Outbox;
-using Egomet.Core.Repositories;
-using Egomet.Core.UnitOfWork;
+using Egomet.Application.Abstractions;
+using Egomet.Application.Exceptions;
 using Egomet.Infrastructure.Persistence.Contexts;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Egomet.Infrastructure.UnitOfWork;
 
@@ -13,24 +14,34 @@ namespace Egomet.Infrastructure.UnitOfWork;
 /// within a single database context.
 /// </summary>
 public sealed class EfUnitOfWork(
-    IDatabaseContext dbContext,
-    IUserRepository userRepository,
-    IEventOutbox eventOutbox)
+    IDatabaseContext dbContext)
     : IUnitOfWork
 {
     private readonly IDatabaseContext _dbContext
         = dbContext;
 
-    public IUserRepository UserRepository { get; }
-        = userRepository;
-
-    public IEventOutbox EventOutbox { get; }
-        = eventOutbox;
-
     public async Task<int> CommitAsync(
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.SaveChangesAsync(
-            cancellationToken);
+        try
+        {
+            return await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ConflictException(
+                "The resource was changed by another request. Retry the operation.",
+                exception);
+        }
+        catch (DbUpdateException exception) when (
+            exception.GetBaseException() is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation
+            })
+        {
+            throw new ConflictException(
+                "A resource with the same unique value already exists.",
+                exception);
+        }
     }
 }

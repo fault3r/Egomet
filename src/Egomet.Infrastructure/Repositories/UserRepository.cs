@@ -54,6 +54,22 @@ public sealed class UserRepository(
         );
     }
 
+    public async Task<IReadOnlyList<UserAggregate>> GetAllAsync(
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(skip);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(take);
+
+        return await _dbContext.Users
+            .AsNoTracking()
+            .OrderBy(user => user.Id)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+    }
+
     public Task UpdateAsync(
         UserAggregate user,
         CancellationToken cancellationToken = default)

@@ -2,7 +2,7 @@
 using System;
 using System.Security.Cryptography;
 using System.Text;
-using Egomet.Core.Security.Authentication;
+using Egomet.Application.Abstractions.Authentication;
 using Egomet.Infrastructure.Common;
 
 namespace Egomet.Infrastructure.Security.Authentication;

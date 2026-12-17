@@ -1,5 +1,6 @@
 
 using System;
+using Npgsql;
 
 namespace Egomet.Infrastructure.Settings;
 
@@ -16,7 +17,12 @@ public sealed class PostgresSettings
     public required string Database { get; init; }
 
     public string ToConnectionString()
-        => $"Host={Host};Port={Port};" +
-            $"Username={Username};Password={Password};" +
-            $"Database={Database};";
+        => new NpgsqlConnectionStringBuilder
+        {
+            Host = Host,
+            Port = Port,
+            Username = Username,
+            Password = Password,
+            Database = Database
+        }.ConnectionString;
 }

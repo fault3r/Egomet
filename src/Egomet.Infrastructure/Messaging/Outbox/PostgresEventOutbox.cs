@@ -1,9 +1,10 @@
 
 using System;
 using System.Text.Json;
+using Egomet.Application.Abstractions;
 using Egomet.Core.Interfaces;
-using Egomet.Core.Messaging.Outbox;
 using Egomet.Infrastructure.Persistence.Contexts;
+using Egomet.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Egomet.Infrastructure.Messaging.Outbox;

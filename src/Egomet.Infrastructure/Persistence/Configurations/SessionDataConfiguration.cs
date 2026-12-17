@@ -1,6 +1,6 @@
 
 using System;
-using Egomet.Core.Security.Authentication;
+using Egomet.Application.Abstractions.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -31,7 +31,8 @@ public sealed class SessionDataConfiguration
             .HasDatabaseName("IX_Sessions_Expires_at");
 
         builder.Property(x => x.RefreshTokenHash)
-            .IsRequired();
+            .IsRequired()
+            .IsConcurrencyToken();
 
         builder.Property(x => x.RefreshTokenExpiresAt)
             .IsRequired();

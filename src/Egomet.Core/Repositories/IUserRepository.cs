@@ -25,6 +25,12 @@ public interface IUserRepository
         CancellationToken cancellationToken
     );
 
+    Task<IReadOnlyList<UserAggregate>> GetAllAsync(
+        int skip,
+        int take,
+        CancellationToken cancellationToken
+    );
+
     Task UpdateAsync(
         UserAggregate user,
         CancellationToken cancellationToken

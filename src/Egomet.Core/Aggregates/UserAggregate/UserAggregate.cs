@@ -116,7 +116,7 @@ public sealed class UserAggregate
 
     public void Activate()
     {
-        if (!Status.IsLocked)
+        if (Status.IsActive)
             return;
 
         Status = StatusValueObject.Active;
