@@ -34,7 +34,7 @@ public static class AuthEndpoints
                             request.FullName),
                         cancellationToken);
                     return TypedResults.Created(
-                        "/api/users/me",
+                        $"/api/users/{user.Id}",
                         ApiDtoMapper.ToResponse(user));
                 })
             .WithName("RegisterUser")

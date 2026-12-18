@@ -20,6 +20,32 @@ public static class UserEndpoints
             .RequireAuthorization();
 
         group.MapGet(
+                "/{userId}",
+                async Task<Results<Ok<UserResponse>, ForbidHttpResult>> (
+                    string userId,
+                    ClaimsPrincipal principal,
+                    ISender sender,
+                    CancellationToken cancellationToken) =>
+                {
+                    if (!principal.IsInRole("admin") &&
+                        !string.Equals(
+                            userId,
+                            GetUserId(principal),
+                            StringComparison.OrdinalIgnoreCase))
+                        return TypedResults.Forbid();
+
+                    var user = await sender.Send(
+                        new GetUserProfileQuery(userId),
+                        cancellationToken);
+                    return TypedResults.Ok(ApiDtoMapper.ToResponse(user));
+                })
+            .WithName("GetUserProfile")
+            .WithSummary("Get a user profile")
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status403Forbidden);
+
+        group.MapGet(
                 "/me",
                 async Task<Ok<UserResponse>> (
                     ClaimsPrincipal principal,
